@@ -19,9 +19,9 @@ jobs:
       matrix:
         include:
           - nombre: Sin navegador
-            filtro: '!Los/abarrotes/selenium/*'
+            filtro: '!com/adanharem/restaurante/selenium/*'
           - nombre: Selenium
-            filtro: 'Los/abarrotes/selenium/*'
+            filtro: 'com/adanharem/restaurante/selenium/*'
     steps:
       - uses: actions/checkout@v5
 
@@ -35,7 +35,7 @@ jobs:
         run: |
           docker run -d --name cockroach -p 26257:26257 cockroachdb/cockroach:v24.1.0 start-single-node --insecure
           for i in $(seq 1 30); do
-            docker exec cockroach ./cockroach sql --insecure -e "CREATE DATABASE IF NOT EXISTS abarrotes" && exit 0
+            docker exec cockroach ./cockroach sql --insecure -e "CREATE DATABASE IF NOT EXISTS restaurante" && exit 0
             sleep 2
           done
           docker logs cockroach

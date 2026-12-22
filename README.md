@@ -70,7 +70,7 @@ Requisitos: Java 25 y CockroachDB. Maven no hace falta: el proyecto incluye
 
 ```bash
 docker run -d --name cockroach -p 26257:26257 cockroachdb/cockroach:v24.1.0 start-single-node --insecure
-docker exec cockroach ./cockroach sql --insecure -e "CREATE DATABASE IF NOT EXISTS abarrotes"
+docker exec cockroach ./cockroach sql --insecure -e "CREATE DATABASE IF NOT EXISTS restaurante"
 ```
 
 **Opción completa: cluster de 4 nodos (WSL / Linux)**
@@ -83,7 +83,7 @@ La primera vez, inicializar el cluster y crear la base de datos:
 
 ```bash
 cockroach init --insecure --host=localhost:26257
-cockroach sql --insecure --host=localhost:26257 -e "CREATE DATABASE IF NOT EXISTS abarrotes"
+cockroach sql --insecure --host=localhost:26257 -e "CREATE DATABASE IF NOT EXISTS restaurante"
 ```
 
 Comprobar que los cuatro nodos están vivos:
@@ -128,7 +128,7 @@ GitHub Actions las ejecuta todas en cada cambio que llega a `main`.
 ### Suite sin navegador (42 pruebas)
 
 ```bash
-./mvnw test -Dtest='!Los/abarrotes/selenium/*'
+./mvnw test -Dtest='!com/adanharem/restaurante/selenium/*'
 ```
 
 Cubre conexión a la base de datos, renderizado de todas las vistas, reglas de
@@ -138,7 +138,7 @@ ni navegador: usa MockMvc sobre la pila real de Spring MVC.
 ### Pruebas Selenium (21 pruebas, requieren Chrome)
 
 ```bash
-./mvnw test -Dtest='Los/abarrotes/selenium/*'
+./mvnw test -Dtest='com/adanharem/restaurante/selenium/*'
 ```
 
 Levantan la aplicación en el puerto **8091** (para no chocar con el servidor de
@@ -146,7 +146,7 @@ desarrollo en el 8090) y controlan Chrome en modo headless. Para ver el
 navegador en acción:
 
 ```bash
-./mvnw test -Dtest='Los/abarrotes/selenium/*' -Dselenium.headless=false
+./mvnw test -Dtest='com/adanharem/restaurante/selenium/*' -Dselenium.headless=false
 ```
 
 > Los clics se hacen con el ayudante `clic(...)` de `BaseSeleniumTest`, que
@@ -166,7 +166,7 @@ navegador en acción:
 ## Estructura
 
 ```
-src/main/java/Los/abarrotes/
+src/main/java/com/adanharem/restaurante/
 ├── config/       SecurityConfig · CsrfCookieFilter · WebSocketConfig · DataInitializer
 ├── controller/   Home · Auth · Perfil · Dashboard · Cliente · Producto · Pedido · Mesa · Empleado
 ├── dto/          NuevoPedidoRequest · PerfilDTO · RegistroForm

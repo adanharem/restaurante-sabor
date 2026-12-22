@@ -8,8 +8,8 @@
 		<version>4.1.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>Los</groupId>
-	<artifactId>abarrotes</artifactId>
+	<groupId>com.adanharem</groupId>
+	<artifactId>restaurante-sabor</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>Restaurante Sabor</name>
 	<description>Plataforma de gestión y punto de venta para restaurante</description>
