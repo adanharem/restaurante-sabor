@@ -1,5 +1,10 @@
 # Restaurante Sabor
 
+[![Pruebas](https://github.com/adanharem/restaurante-sabor/actions/workflows/pruebas.yml/badge.svg)](https://github.com/adanharem/restaurante-sabor/actions/workflows/pruebas.yml)
+![Java 25](https://img.shields.io/badge/Java-25-orange)
+![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F)
+![CockroachDB 24.1](https://img.shields.io/badge/CockroachDB-24.1-6933FF)
+
 Aplicación web de restaurante con Spring Boot 4, Thymeleaf y **CockroachDB**:
 carta en línea, carrito con generación de ticket, reserva de mesas, panel de
 administración con tablero de pedidos en tiempo real y CRUD de clientes con
@@ -29,9 +34,9 @@ pruebas automatizadas en Selenium.
 |---|---|
 | ![Menú con carrito](docs/capturas/menu.png) | ![Estado de las mesas](docs/capturas/reservas.png) |
 
-| Gestión de clientes |
-|---|
-| ![Gestión de clientes](docs/capturas/clientes.png) |
+| Carrito de compra | Gestión de clientes |
+|---|---|
+| ![Carrito de compra](docs/capturas/carrito.png) | ![Gestión de clientes](docs/capturas/clientes.png) |
 
 Los datos que aparecen en las capturas son ficticios.
 
@@ -56,7 +61,19 @@ Los datos que aparecen en las capturas son ficticios.
 
 ## Puesta en marcha
 
-### 1. Levantar el cluster de CockroachDB (WSL / Linux)
+Requisitos: Java 25 y CockroachDB. Maven no hace falta: el proyecto incluye
+`mvnw`.
+
+### 1. Levantar CockroachDB
+
+**Opción rápida: un nodo con Docker**
+
+```bash
+docker run -d --name cockroach -p 26257:26257 cockroachdb/cockroach:v24.1.0 start-single-node --insecure
+docker exec cockroach ./cockroach sql --insecure -e "CREATE DATABASE IF NOT EXISTS abarrotes"
+```
+
+**Opción completa: cluster de 4 nodos (WSL / Linux)**
 
 ```bash
 for i in 1 2 3 4; do cockroach start --insecure --store=/root/node$i --listen-addr=localhost:$((26256+i)) --http-addr=localhost:$((8079+i)) --join=localhost:26257,localhost:26258,localhost:26259,localhost:26260 --background; done
@@ -106,6 +123,7 @@ avisos). Incluye botón de impresión con hoja de estilo propia.
 ## Pruebas
 
 El proyecto tiene 63 pruebas automatizadas. Requieren CockroachDB levantado.
+GitHub Actions las ejecuta todas en cada cambio que llega a `main`.
 
 ### Suite sin navegador (42 pruebas)
 

@@ -1,0 +1,47 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: ${{ matrix.nombre }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nombre: Sin navegador
+            filtro: '!Los/abarrotes/selenium/*'
+          - nombre: Selenium
+            filtro: 'Los/abarrotes/selenium/*'
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+
+      - name: Levantar CockroachDB
+        run: |
+          docker run -d --name cockroach -p 26257:26257 cockroachdb/cockroach:v24.1.0 start-single-node --insecure
+          for i in $(seq 1 30); do
+            docker exec cockroach ./cockroach sql --insecure -e "CREATE DATABASE IF NOT EXISTS abarrotes" && exit 0
+            sleep 2
+          done
+          docker logs cockroach
+          exit 1
+
+      - name: Ejecutar pruebas
+        env:
+          FILTRO: ${{ matrix.filtro }}
+        run: ./mvnw -B test "-Dtest=$FILTRO"
