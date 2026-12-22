@@ -5,6 +5,36 @@ carta en línea, carrito con generación de ticket, reserva de mesas, panel de
 administración con tablero de pedidos en tiempo real y CRUD de clientes con
 pruebas automatizadas en Selenium.
 
+![Página de inicio](docs/capturas/inicio.png)
+
+## Funciones principales
+
+- **Pedidos en tiempo real:** tablero de cocina sincronizado por WebSocket
+  entre todas las pantallas del personal.
+- **Importes calculados en el servidor:** el total que envía el navegador se
+  ignora, así que el precio no se puede manipular desde el cliente.
+- **Acceso por roles:** administrador, mesero, cocinero, cajero y cliente, con
+  reglas por ruta y `@PreAuthorize`.
+- **Reserva de mesas:** estados disponible, reservada y ocupada.
+- **Panel de administración:** ingresos, pedidos por estado, menú, clientes y
+  alta de empleados.
+
+## Capturas
+
+| Pedidos en vivo | Panel de administración |
+|---|---|
+| ![Tablero de pedidos en vivo](docs/capturas/pedidos-en-vivo.png) | ![Panel de administración](docs/capturas/panel.png) |
+
+| Menú | Reserva de mesas |
+|---|---|
+| ![Menú con carrito](docs/capturas/menu.png) | ![Estado de las mesas](docs/capturas/reservas.png) |
+
+| Gestión de clientes |
+|---|
+| ![Gestión de clientes](docs/capturas/clientes.png) |
+
+Los datos que aparecen en las capturas son ficticios.
+
 ---
 
 ## Stack
@@ -30,6 +60,13 @@ pruebas automatizadas en Selenium.
 
 ```bash
 for i in 1 2 3 4; do cockroach start --insecure --store=/root/node$i --listen-addr=localhost:$((26256+i)) --http-addr=localhost:$((8079+i)) --join=localhost:26257,localhost:26258,localhost:26259,localhost:26260 --background; done
+```
+
+La primera vez, inicializar el cluster y crear la base de datos:
+
+```bash
+cockroach init --insecure --host=localhost:26257
+cockroach sql --insecure --host=localhost:26257 -e "CREATE DATABASE IF NOT EXISTS abarrotes"
 ```
 
 Comprobar que los cuatro nodos están vivos:
@@ -68,22 +105,22 @@ avisos). Incluye botón de impresión con hoja de estilo propia.
 
 ## Pruebas
 
-Las 56 pruebas pasan en verde. Requieren el cluster de CockroachDB levantado.
+El proyecto tiene 63 pruebas automatizadas. Requieren CockroachDB levantado.
 
 ### Suite sin navegador (42 pruebas)
 
 ```bash
-./mvnw test -Dtest='!Los.abarrotes.selenium.*'
+./mvnw test -Dtest='!Los/abarrotes/selenium/*'
 ```
 
 Cubre conexión a la base de datos, renderizado de todas las vistas, reglas de
 autorización por rol, CRUD de clientes y flujo de pedidos. No necesita servidor
 ni navegador: usa MockMvc sobre la pila real de Spring MVC.
 
-### Pruebas Selenium (14 pruebas, requieren Chrome)
+### Pruebas Selenium (21 pruebas, requieren Chrome)
 
 ```bash
-./mvnw test -Dtest='Los.abarrotes.selenium.*'
+./mvnw test -Dtest='Los/abarrotes/selenium/*'
 ```
 
 Levantan la aplicación en el puerto **8091** (para no chocar con el servidor de
@@ -91,7 +128,7 @@ desarrollo en el 8090) y controlan Chrome en modo headless. Para ver el
 navegador en acción:
 
 ```bash
-./mvnw test -Dtest='Los.abarrotes.selenium.*' -Dselenium.headless=false
+./mvnw test -Dtest='Los/abarrotes/selenium/*' -Dselenium.headless=false
 ```
 
 > Los clics se hacen con el ayudante `clic(...)` de `BaseSeleniumTest`, que
@@ -105,38 +142,6 @@ navegador en acción:
 ```bash
 ./mvnw test
 ```
-
----
-
-## Mapa de la actividad (PDF) → código
-
-| Paso | Dónde está |
-|---|---|
-| 1-4 · Proyecto y configuración | `pom.xml`, `application.properties` |
-| 5 · Entidad Cliente | `model/Cliente.java` (nombre, apellido, teléfono, correo) |
-| 6 · Repository | `repository/ClienteRepository.java` |
-| 7 · Service | `service/ClienteService.java` (`listar()`, `guardar()`) |
-| 8 · Controller | `controller/ClienteController.java` |
-| 9 · Vista con formulario y tabla | `templates/dashboard-clientes.html` |
-| 10 · Selenium en el pom | `pom.xml` (selenium-java 4.34.0, webdrivermanager 6.1.0) |
-| 11 · Carpeta de pruebas | `src/test/java/Los/abarrotes/selenium/` |
-| 12 · Primera prueba (ciclo del driver) | `selenium/BaseSeleniumTest.java` |
-| 13 · Abrir la aplicación | `selenium/SeleniumTest#abrirPagina` |
-| 14 · Llenar el formulario | `selenium/SeleniumTest#registrarCliente` |
-| 15 · Clic en Guardar | `selenium/SeleniumTest#registrarCliente` |
-| 16 · Verificar el resultado | `selenium/SeleniumTest#registrarCliente` |
-| 17 · Esperas implícitas | `selenium/BaseSeleniumTest#iniciar` + `SeleniumTest#esperasImplicitas` |
-| 18 · Localizar elementos | `selenium/SeleniumTest#localizarElementos` (las 6 estrategias) |
-| 19 · Varias pruebas | `selenium/ClienteCrudSeleniumTest` (los 10 escenarios) |
-
-**Proyecto sugerido** — implementado en su totalidad: inicio de sesión con
-autenticación, registro/edición/eliminación de clientes, búsqueda por nombre y
-correo, paginación, Bean Validation, mensajes de éxito y error, interfaz propia
-y pruebas Selenium de todos los casos de uso.
-
-> El PDF plantea MySQL. Este proyecto conserva **CockroachDB**, que es el motor
-> con el que ya estaba desarrollado; sólo cambia el driver y el dialecto, la
-> lógica de la actividad es idéntica.
 
 ---
 
