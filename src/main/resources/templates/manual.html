@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!--
+  Manual de uso del sistema.
+
+  Describe únicamente lo que existe en la aplicación: cada botón, campo y
+  mensaje citado aquí se corresponde con un elemento real de las pantallas.
+  Al cambiar una pantalla hay que revisar el apartado correspondiente.
+-->
+<head th:replace="~{fragments/layout :: head('Manual de Usuario')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar('admin')}"></header>
+
+<main>
+    <section class="container section-tight">
+
+        <div class="admin-header">
+            <h1>Manual de Usuario</h1>
+            <p>Guía de uso del sistema para administración y personal de sala y cocina.</p>
+            <div class="admin-actions">
+                <a th:href="@{/dashboard}" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.35);">← Volver al Panel</a>
+                <button type="button" class="btn btn-info" id="btn-imprimir">Imprimir manual</button>
+            </div>
+        </div>
+
+        <div class="manual-layout">
+
+            <!-- ============ Índice ============ -->
+            <nav class="manual-indice" aria-label="Índice del manual">
+                <h2>Contenido</h2>
+                <ol>
+                    <li><a href="#acceso">1 · Acceso al sistema</a></li>
+                    <li><a href="#roles">2 · Roles y permisos</a></li>
+                    <li><a href="#panel">3 · Panel de administración</a></li>
+                    <li><a href="#pedidos">4 · Pedidos en vivo</a></li>
+                    <li><a href="#salon">5 · Salón y reservas</a></li>
+                    <li><a href="#clientes">6 · Gestión de clientes</a></li>
+                    <li><a href="#menu">7 · Gestión del menú</a></li>
+                    <li><a href="#empleados">8 · Alta de empleados</a></li>
+                    <li><a href="#perfil">9 · Mi perfil</a></li>
+                    <li><a href="#cliente-compra">10 · Qué ve el cliente</a></li>
+                    <li><a href="#problemas">11 · Avisos y problemas</a></li>
+                </ol>
+            </nav>
+
+            <!-- ============ Contenido ============ -->
+            <div class="manual-contenido">
+
+                <!-- ---------- 1 ---------- -->
+                <article class="panel manual-seccion" id="acceso">
+                    <h2>1 · Acceso al sistema</h2>
+
+                    <p>La aplicación se abre en <code>http://localhost:8090</code>. Las páginas
+                        de <strong>Inicio</strong>, <strong>Menú</strong>, <strong>Reservas</strong> y
+                        <strong>Contacto</strong> son públicas; todo lo demás exige iniciar sesión.</p>
+
+                    <h3>Entrar</h3>
+                    <ol class="manual-pasos">
+                        <li>Pulsa <strong>Iniciar sesión</strong> en la barra superior, o entra directamente a <code>/login</code>.</li>
+                        <li>Escribe tu <strong>Usuario</strong> y tu <strong>Contraseña</strong>.</li>
+                        <li>Pulsa <strong>Ingresar</strong>. El sistema te lleva a la portada.</li>
+                        <li>Si tu cuenta es de personal, en la barra superior aparecerá el enlace <strong>Panel</strong>.</li>
+                    </ol>
+
+                    <div class="alert alert-info">
+                        <span>ℹ️</span>
+                        <span>La cuenta inicial del sistema es <strong>admin / admin</strong>. Se crea sola
+                            la primera vez que arranca la aplicación. Cámbiala en cuanto haya otras
+                            cuentas de administración disponibles.</span>
+                    </div>
+
+                    <h3>Salir</h3>
+                    <p>Pulsa el botón rojo <strong>Salir</strong> de la barra superior. Se cierra la sesión,
+                        se vacía el carrito guardado en el navegador y aparece el aviso
+                        <em>«Has cerrado sesión exitosamente»</em> en la pantalla de acceso.</p>
+
+                    <h3>Si no tienes cuenta</h3>
+                    <p>El enlace <strong>Regístrate aquí</strong> de la pantalla de acceso crea cuentas de
+                        <strong>cliente</strong> únicamente. Las cuentas de personal sólo puede crearlas un
+                        administrador (apartado 8).</p>
+                </article>
+
+                <!-- ---------- 2 ---------- -->
+                <article class="panel manual-seccion" id="roles">
+                    <h2>2 · Roles y permisos</h2>
+
+                    <p>Cada cuenta tiene un rol, y el rol decide qué pantallas se ven. Los enlaces
+                        de secciones a las que no tienes acceso <strong>no aparecen</strong> en tu barra
+                        de navegación ni en el panel.</p>
+
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                            <tr>
+                                <th>Sección</th>
+                                <th>ADMIN</th>
+                                <th>MESERO</th>
+                                <th>COCINERO</th>
+                                <th>CAJERO</th>
+                                <th>Cliente</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td>Panel de administración</td>
+                                <td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td>
+                            </tr>
+                            <tr>
+                                <td>Pedidos en vivo</td>
+                                <td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td>
+                            </tr>
+                            <tr>
+                                <td>Controles del salón (mesas)</td>
+                                <td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td>
+                            </tr>
+                            <tr>
+                                <td>Gestión de clientes</td>
+                                <td class="si">Sí</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td>
+                            </tr>
+                            <tr>
+                                <td>Gestión del menú</td>
+                                <td class="si">Sí</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td>
+                            </tr>
+                            <tr>
+                                <td>Alta de empleados</td>
+                                <td class="si">Sí</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td>
+                            </tr>
+                            <tr>
+                                <td>Reservar una mesa</td>
+                                <td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td>
+                            </tr>
+                            <tr>
+                                <td>Comprar desde el menú</td>
+                                <td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="manual-nota">Comprar en el menú no requiere ni siquiera tener cuenta: un
+                        visitante puede completar su pedido como invitado.</p>
+
+                    <div class="alert alert-error">
+                        <span>⚠️</span>
+                        <span>Si escribes a mano la dirección de una sección que tu rol no abre, verás la
+                            pantalla <strong>Acceso denegado</strong>. No es un fallo: es el control de
+                            permisos funcionando.</span>
+                    </div>
+                </article>
+
+                <!-- ---------- 3 ---------- -->
+                <article class="panel manual-seccion" id="panel">
+                    <h2>3 · Panel de administración</h2>
+                    <p class="manual-ruta">Barra superior → <strong>Panel</strong> · <code>/dashboard</code> · Todo el personal</p>
+
+                    <p>Es la pantalla de entrada del personal. Se divide en tres bloques.</p>
+
+                    <h3>Indicadores</h3>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                            <tr><th>Indicador</th><th>Qué cuenta exactamente</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr><td>Ingresos Totales</td><td>Suma de todos los pedidos <strong>excepto los cancelados</strong>. Es histórico, no del día.</td></tr>
+                            <tr><td>Total de Pedidos</td><td>Número de pedidos registrados, cancelados incluidos. Debajo se indica cuántos se han entregado.</td></tr>
+                            <tr><td>Pedidos Pendientes</td><td>Pedidos que aún nadie ha empezado a preparar. Es el número que conviene vigilar en servicio.</td></tr>
+                            <tr><td>Clientes Registrados</td><td>Fichas en el directorio de clientes. Debajo, los platillos que hay en el menú.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>Gráficas</h3>
+                    <ul class="manual-lista">
+                        <li><strong>Ingresos de los últimos 7 días</strong>: importe real cobrado cada día,
+                            de hace seis días hasta hoy. Los pedidos cancelados no suman. Un día sin
+                            ventas aparece en cero, no se omite.</li>
+                        <li><strong>Pedidos por estado</strong>: reparto entre pendientes, preparando,
+                            listos, entregados y cancelados. Si todavía no hay ningún pedido, se muestra
+                            un anillo gris con la leyenda «Sin pedidos».</li>
+                    </ul>
+
+                    <h3>Últimos 10 Pedidos</h3>
+                    <p>Tabla con folio, fecha, cliente, detalle, estado e importe. Un pedido hecho sin
+                        datos de cliente aparece como <strong>Invitado</strong>. El enlace
+                        <strong>Ver tablero en vivo →</strong> lleva al apartado 4.</p>
+
+                    <h3>Botones de la cabecera</h3>
+                    <ul class="manual-lista">
+                        <li><strong>Pedidos en Vivo</strong> — todo el personal.</li>
+                        <li><strong>Gestionar Clientes</strong>, <strong>Gestionar Menú</strong>,
+                            <strong>Nuevo Empleado</strong> — sólo administración.</li>
+                        <li><strong>Manual de Usuario</strong> — esta guía.</li>
+                    </ul>
+
+                    <div class="alert alert-info">
+                        <span>ℹ️</span>
+                        <span>Los indicadores y las gráficas se calculan al cargar la pantalla. Para verlos
+                            al día hay que recargar la página; sólo el tablero de pedidos se actualiza solo.</span>
+                    </div>
+                </article>
+
+                <!-- ---------- 4 ---------- -->
+                <article class="panel manual-seccion" id="pedidos">
+                    <h2>4 · Pedidos en vivo</h2>
+                    <p class="manual-ruta">Panel → <strong>Pedidos en Vivo</strong> · <code>/dashboard/pedidos-live</code> · Todo el personal</p>
+
+                    <p>Tablero de trabajo de cocina y sala. Cada pedido es una tarjeta que avanza por
+                        cinco columnas. <strong>Lo que hace una persona lo ven todas al instante</strong>,
+                        sin recargar: si cocina marca un pedido como listo, la pantalla de sala lo refleja
+                        en el momento.</p>
+
+                    <h3>Las columnas</h3>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                            <tr><th>Columna</th><th>Significado</th><th>Botones de la tarjeta</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr><td>Pendientes 🕒</td><td>Recién entrado. Nadie lo ha tomado.</td><td><strong>Preparar</strong> · <strong>Cancelar</strong></td></tr>
+                            <tr><td>Preparando 🍳</td><td>En cocina.</td><td><strong>Listo</strong> · <strong>Cancelar</strong></td></tr>
+                            <tr><td>Listos 🛎️</td><td>Terminado, esperando a que se lleve a la mesa o se recoja.</td><td><strong>Entregar</strong></td></tr>
+                            <tr><td>Entregados ✅</td><td>Cerrado correctamente.</td><td>Ninguno</td></tr>
+                            <tr><td>Cancelados ❌</td><td>Anulado. No suma a los ingresos.</td><td>Ninguno</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p>El número junto al título de cada columna es la cantidad de pedidos que contiene.
+                        Una columna sin pedidos muestra la leyenda «Sin pedidos».</p>
+
+                    <h3>Mover un pedido</h3>
+                    <ol class="manual-pasos">
+                        <li>Localiza la tarjeta por su detalle o por su folio.</li>
+                        <li>Pulsa el botón de la acción que corresponda.</li>
+                        <li>La tarjeta cambia de columna sola y aparece un aviso de confirmación abajo a la derecha.</li>
+                    </ol>
+
+                    <p class="manual-nota">El folio es un número largo, de unas diecinueve cifras
+                        (<code>#1197572449793507300</code>): lo genera la base de datos y no es un
+                        contador que empiece en 1. Para identificar un pedido de viva voz resultan más
+                        prácticos <strong>las últimas cifras</strong> y el detalle del pedido.</p>
+
+                    <div class="alert alert-error">
+                        <span>⚠️</span>
+                        <span><strong>Cancelar pide confirmación y no tiene vuelta atrás.</strong> Un pedido
+                            cancelado no se puede reactivar desde el tablero y deja de contar en los
+                            ingresos. Úsalo sólo cuando el pedido no se vaya a servir.</span>
+                    </div>
+
+                    <h3>El indicador de conexión</h3>
+                    <p>Junto a los botones de la cabecera hay una etiqueta de estado:</p>
+                    <ul class="manual-lista">
+                        <li><span class="badge badge-info">Conectando…</span> arrancando, dura un instante.</li>
+                        <li><span class="badge badge-success">En vivo</span> todo correcto: los cambios llegan solos.</li>
+                        <li><span class="badge badge-warning">Reconectando…</span> se perdió la conexión y se está reintentando.
+                            Mientras dure, <strong>el tablero puede no estar al día</strong>.</li>
+                        <li><span class="badge badge-danger">Sin conexión</span> no hay enlace con el servidor. Avisa a quien
+                            administre el sistema.</li>
+                    </ul>
+
+                    <h3>Crear Pedido de Prueba</h3>
+                    <p>Genera un pedido de ejemplo con platillos reales del menú, para comprobar que el
+                        tablero funciona o para formar a alguien.</p>
+                    <div class="alert alert-error">
+                        <span>⚠️</span>
+                        <span>Un pedido de prueba es un pedido normal: <strong>suma a los ingresos y a las
+                            estadísticas</strong>. Cancélalo cuando termines la comprobación para que no
+                            ensucie las cifras.</span>
+                    </div>
+                </article>
+
+                <!-- ---------- 5 ---------- -->
+                <article class="panel manual-seccion" id="salon">
+                    <h2>5 · Salón y reservas</h2>
+                    <p class="manual-ruta">Barra superior → <strong>Reservas</strong> · <code>/reservas</code> · Personal y clientes</p>
+
+                    <p>Muestra todas las mesas con su capacidad y su estado. La pantalla
+                        <strong>se refresca sola cada 15 segundos</strong> mientras la tengas a la vista;
+                        si cambias de pestaña deja de consultar y vuelve a hacerlo al regresar.</p>
+
+                    <h3>Los tres estados</h3>
+                    <ul class="manual-lista">
+                        <li><span class="badge badge-success">Disponible</span> libre; cualquier cliente con cuenta puede reservarla.</li>
+                        <li><span class="badge badge-warning">Reservada</span> apartada. La tarjeta muestra <em>«Reservado a nombre de»</em> con el usuario que la tomó.</li>
+                        <li><span class="badge badge-danger">Ocupada</span> con comensales sentados.</li>
+                    </ul>
+
+                    <h3>Controles del personal</h3>
+                    <p>Con sesión de personal, cada mesa muestra los botones para cambiarla de estado.
+                        Sólo aparecen los que tienen sentido: una mesa ya ocupada no ofrece
+                        <strong>Marcar Ocupada</strong>.</p>
+                    <ul class="manual-lista">
+                        <li><strong>Marcar Ocupada</strong> — al sentar a los comensales.</li>
+                        <li><strong>Liberar Mesa</strong> — al terminar el servicio. Deja la mesa disponible
+                            y <strong>borra el nombre de quien la había reservado</strong>.</li>
+                        <li><strong>Marcar Reservada</strong> — para apartarla a mano, por ejemplo tras una
+                            reserva recibida por teléfono.</li>
+                    </ul>
+
+                    <div class="alert alert-info">
+                        <span>ℹ️</span>
+                        <span>Si dos personas reservan la misma mesa a la vez, sólo una lo consigue; la otra
+                            recibe el aviso <em>«Alguien se adelantó: la mesa ya no está disponible»</em>.
+                            Nunca queda una mesa reservada dos veces.</span>
+                    </div>
+                </article>
+
+                <!-- ---------- 6 ---------- -->
+                <article class="panel manual-seccion" id="clientes">
+                    <h2>6 · Gestión de clientes</h2>
+                    <p class="manual-ruta">Panel → <strong>Gestionar Clientes</strong> · <code>/dashboard/clientes</code> · Sólo ADMIN</p>
+
+                    <p>Directorio de clientes del restaurante. A la izquierda el formulario, a la derecha
+                        el listado.</p>
+
+                    <h3>Dar de alta</h3>
+                    <ol class="manual-pasos">
+                        <li>Rellena <strong>Nombre</strong>, <strong>Apellido</strong>, <strong>Teléfono</strong> y <strong>Correo</strong>.
+                            La <strong>Dirección</strong> es opcional.</li>
+                        <li>Pulsa <strong>Guardar</strong>.</li>
+                        <li>Aparece el aviso verde <em>«Cliente registrado correctamente»</em> y la ficha se suma a la tabla.</li>
+                    </ol>
+
+                    <h3>Qué acepta cada campo</h3>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                            <tr><th>Campo</th><th>Obligatorio</th><th>Reglas</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr><td>Nombre</td><td class="si">Sí</td><td>Entre 2 y 60 caracteres.</td></tr>
+                            <tr><td>Apellido</td><td class="si">Sí</td><td>Entre 2 y 60 caracteres.</td></tr>
+                            <tr><td>Teléfono</td><td class="si">Sí</td><td>De 7 a 20 caracteres. Admite dígitos, espacios y los signos <code>+ ( ) -</code>.</td></tr>
+                            <tr><td>Correo</td><td class="si">Sí</td><td>Formato válido, máximo 120 caracteres y <strong>no repetido</strong>: no puede haber dos clientes con el mismo correo.</td></tr>
+                            <tr><td>Dirección</td><td class="no">No</td><td>Máximo 200 caracteres.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="manual-nota">Los espacios sobrantes al principio y al final se recortan
+                        solos, así que un correo pegado del portapapeles no da problemas. El correo se
+                        guarda siempre en minúsculas.</p>
+
+                    <h3>Buscar</h3>
+                    <p>El buscador del listado encuentra por <strong>nombre, apellido o correo</strong>, con
+                        coincidencias parciales y sin distinguir mayúsculas: escribir <code>gar</code>
+                        localiza a «García». Pulsa <strong>Buscar</strong> para filtrar y
+                        <strong>Limpiar</strong> para volver al listado completo.</p>
+
+                    <h3>Editar</h3>
+                    <ol class="manual-pasos">
+                        <li>Pulsa <strong>Editar</strong> en la fila del cliente.</li>
+                        <li>El formulario de la izquierda se rellena con sus datos y el título cambia a
+                            <strong>Editar Cliente</strong>, con su número de ficha al lado.</li>
+                        <li>Corrige lo que necesites y pulsa <strong>Guardar</strong>.</li>
+                        <li>Si te has equivocado de ficha, usa <strong>Cancelar edición</strong>.</li>
+                    </ol>
+
+                    <h3>Eliminar</h3>
+                    <p>Pulsa <strong>Borrar</strong> y acepta la confirmación.</p>
+                    <div class="alert alert-info">
+                        <span>ℹ️</span>
+                        <span>Un cliente <strong>con pedidos en el historial no se puede borrar</strong>. El
+                            sistema lo impide con el aviso <em>«No se puede eliminar: el cliente tiene
+                            pedidos registrados en el historial»</em>. Es intencionado: borrarlo dejaría
+                            ventas sin titular y descuadraría el histórico.</span>
+                    </div>
+
+                    <h3>Paginación</h3>
+                    <p>La tabla muestra <strong>5 clientes por página</strong>. Si borras el último de una
+                        página, el listado retrocede solo a la anterior en lugar de quedarse en blanco.</p>
+                </article>
+
+                <!-- ---------- 7 ---------- -->
+                <article class="panel manual-seccion" id="menu">
+                    <h2>7 · Gestión del menú</h2>
+                    <p class="manual-ruta">Panel → <strong>Gestionar Menú</strong> · <code>/dashboard/productos</code> · Sólo ADMIN</p>
+
+                    <p>Alta, edición y baja de los platillos que ven los clientes. Lo que se guarda aquí
+                        aparece de inmediato en la carta pública.</p>
+
+                    <h3>Añadir un platillo</h3>
+                    <ol class="manual-pasos">
+                        <li>Pulsa <strong>+ Agregar Producto</strong>.</li>
+                        <li>Rellena la ficha y pulsa <strong>Guardar</strong>.</li>
+                        <li>La ventana se cierra y el platillo aparece en la tabla.</li>
+                    </ol>
+
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                            <tr><th>Campo</th><th>Reglas</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr><td>Nombre</td><td>Entre 2 y 120 caracteres. Es lo que lee el cliente en la carta.</td></tr>
+                            <tr><td>Categoría</td><td>Máximo 60 caracteres. Sirve para agrupar y para que el cliente pueda buscar.</td></tr>
+                            <tr><td>Unidad</td><td>Máximo 20 caracteres: <code>pza</code>, <code>orden</code>, <code>plato</code>, <code>taza</code>…</td></tr>
+                            <tr><td>Precio (MXN)</td><td>Mayor que cero y hasta 99 999.99. Se admiten dos decimales.</td></tr>
+                            <tr><td>Imagen</td><td>Ruta interna (<code>assets/pizza.png</code>) o dirección completa (<code>https://…</code>). Máximo 500 caracteres.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="manual-nota">Si la imagen no carga o se deja mal escrita, la carta muestra una
+                        imagen genérica en su lugar; el platillo se sigue vendiendo con normalidad.</p>
+
+                    <h3>Editar y borrar</h3>
+                    <p>Los botones <strong>Editar</strong> y <strong>Borrar</strong> de cada fila abren la
+                        misma ficha o eliminan el platillo previa confirmación.</p>
+
+                    <div class="alert alert-info">
+                        <span>ℹ️</span>
+                        <span>Borrar un platillo lo retira de la carta, pero <strong>no altera los pedidos
+                            ya realizados</strong>: el histórico conserva el nombre y el importe que tenía
+                            cuando se vendió.</span>
+                    </div>
+
+                    <div class="alert alert-error">
+                        <span>⚠️</span>
+                        <span>Cambiar el precio afecta sólo a las compras posteriores. Si un cliente tiene
+                            el platillo en su carrito, <strong>al confirmar pagará el precio nuevo</strong>,
+                            porque el importe se calcula en el servidor en el momento de cerrar el pedido.</span>
+                    </div>
+
+                    <h3>Buscar y paginar</h3>
+                    <p>El buscador filtra por nombre o categoría <strong>mientras escribes</strong>, sin
+                        pulsar nada. La tabla muestra 10 platillos por página.</p>
+                </article>
+
+                <!-- ---------- 8 ---------- -->
+                <article class="panel manual-seccion" id="empleados">
+                    <h2>8 · Alta de empleados</h2>
+                    <p class="manual-ruta">Panel → <strong>Nuevo Empleado</strong> · <code>/dashboard/empleados/nuevo</code> · Sólo ADMIN</p>
+
+                    <p>Única forma de crear una cuenta con acceso al panel. El registro público
+                        crea siempre cuentas de cliente.</p>
+
+                    <ol class="manual-pasos">
+                        <li><strong>Usuario</strong>: de 3 a 30 caracteres. Sólo letras, números, punto,
+                            guion y guion bajo. No puede repetirse.</li>
+                        <li><strong>Contraseña</strong> y <strong>Confirmar</strong>: mínimo 6 caracteres,
+                            idénticas en los dos campos.</li>
+                        <li><strong>Rol del Empleado</strong>: elige entre <code>MESERO</code>,
+                            <code>COCINERO</code>, <code>CAJERO</code> y <code>ADMIN</code>. Consulta el
+                            apartado 2 antes de decidir.</li>
+                        <li>Pulsa <strong>Registrar Empleado</strong>. Se confirma con un aviso verde y el
+                            formulario queda listo para el siguiente.</li>
+                    </ol>
+
+                    <div class="alert alert-error">
+                        <span>⚠️</span>
+                        <span>La contraseña <strong>no se guarda en claro y no se puede consultar después</strong>.
+                            Entrégasela a la persona en el momento del alta y pídele que la cambie.
+                            Si se pierde, hay que crear otra cuenta.</span>
+                    </div>
+
+                    <p class="manual-nota">Asigna <code>ADMIN</code> sólo a quien deba gestionar clientes,
+                        menú y altas de personal: es el único rol que puede crear más administradores.</p>
+                </article>
+
+                <!-- ---------- 9 ---------- -->
+                <article class="panel manual-seccion" id="perfil">
+                    <h2>9 · Mi perfil</h2>
+                    <p class="manual-ruta">Barra superior → <strong>Mi Perfil</strong> · <code>/perfil</code> · Cualquier cuenta</p>
+
+                    <p>Muestra tu usuario y tu rol, y permite guardar <strong>Nombre Completo</strong>,
+                        <strong>Teléfono</strong>, <strong>Correo Electrónico</strong> y
+                        <strong>Dirección de Envío</strong>.</p>
+
+                    <p>Estos datos sirven para rellenar solos los campos al hacer una compra desde el
+                        menú. Al guardar aparece <em>«¡Perfil actualizado con éxito!»</em>.</p>
+
+                    <div class="alert alert-info">
+                        <span>ℹ️</span>
+                        <span>Desde esta pantalla <strong>no se cambian el usuario, el rol ni la contraseña</strong>.
+                            El rol lo asigna un administrador al dar de alta la cuenta.</span>
+                    </div>
+                </article>
+
+                <!-- ---------- 10 ---------- -->
+                <article class="panel manual-seccion" id="cliente-compra">
+                    <h2>10 · Qué ve el cliente</h2>
+
+                    <p>Conviene conocer el recorrido del cliente para poder atender sus dudas por teléfono
+                        o en sala.</p>
+
+                    <ol class="manual-pasos">
+                        <li>Entra en <strong>Menú</strong> y ve la carta con foto, categoría, precio y unidad.
+                            Puede buscar por nombre o categoría y pasar de página.</li>
+                        <li>Pulsa <strong>Agregar al Carrito</strong> en cada platillo. El contador del icono
+                            del carrito, arriba a la derecha, se actualiza.</li>
+                        <li>Abre el carrito, ajusta cantidades con <strong>+</strong> y <strong>−</strong> o
+                            retira líneas con la <strong>×</strong>. El máximo es 99 unidades por platillo.</li>
+                        <li>Pulsa <strong>Proceder al Pago</strong> y rellena nombre, apellido, correo,
+                            teléfono y dirección. Si tiene sesión iniciada, esos campos vienen ya rellenos
+                            con los datos de su perfil.</li>
+                        <li>Pulsa <strong>Generar Ticket</strong>. El pedido queda registrado y aparece en la
+                            columna <strong>Pendientes</strong> del tablero en vivo.</li>
+                        <li>Ve su ticket con folio, fecha, artículos, subtotal, IVA (16 %) y total.</li>
+                    </ol>
+
+                    <div class="alert alert-info">
+                        <span>ℹ️</span>
+                        <span>El carrito se guarda en el navegador del cliente, así que sobrevive si cierra
+                            la pestaña. El <strong>importe siempre lo calcula el servidor</strong> con los
+                            precios reales del menú: el total del ticket es el bueno.</span>
+                    </div>
+
+                    <p class="manual-nota">No hace falta tener cuenta para comprar; sí para reservar mesa.</p>
+
+                    <div class="alert alert-error">
+                        <span>⚠️</span>
+                        <span>El formulario de <strong>Contacto</strong> es únicamente informativo: confirma
+                            el envío en pantalla pero <strong>no envía ningún correo</strong> ni deja registro
+                            que alguien pueda consultar. No lo ofrezcas como vía de reclamación.</span>
+                    </div>
+                </article>
+
+                <!-- ---------- 11 ---------- -->
+                <article class="panel manual-seccion" id="problemas">
+                    <h2>11 · Avisos y problemas frecuentes</h2>
+
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                            <tr><th>Lo que ves</th><th>Qué significa</th><th>Qué hacer</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td>«Usuario o contraseña incorrectos»</td>
+                                <td>Las credenciales no coinciden con ninguna cuenta.</td>
+                                <td>Revisa mayúsculas y espacios. Si persiste, pide a administración que verifique la cuenta.</td>
+                            </tr>
+                            <tr>
+                                <td>Pantalla <strong>Acceso denegado</strong></td>
+                                <td>Tu rol no abre esa sección.</td>
+                                <td>Vuelve al panel. Si necesitas ese acceso, pídeselo a un administrador.</td>
+                            </tr>
+                            <tr>
+                                <td>Te devuelve a la pantalla de acceso</td>
+                                <td>La sesión caducó o se cerró.</td>
+                                <td>Inicia sesión otra vez. Los datos ya guardados no se pierden.</td>
+                            </tr>
+                            <tr>
+                                <td>«Tu sesión expiró. Vuelve a iniciar sesión.»</td>
+                                <td>Sesión caducada al intentar reservar una mesa.</td>
+                                <td>Vuelve a entrar y repite la reserva.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge badge-warning">Reconectando…</span> o <span class="badge badge-danger">Sin conexión</span></td>
+                                <td>El tablero perdió el enlace con el servidor y puede no estar al día.</td>
+                                <td>Recarga la página. Si sigue igual, avisa a quien administre el sistema.</td>
+                            </tr>
+                            <tr>
+                                <td>«Sin conexión con el servidor»</td>
+                                <td>La aplicación no responde.</td>
+                                <td>Comprueba la red. Si nadie puede entrar, hay que revisar el servidor y la base de datos.</td>
+                            </tr>
+                            <tr>
+                                <td>«Ya existe otro cliente registrado con ese correo»</td>
+                                <td>Ese correo ya está en el directorio.</td>
+                                <td>Búscalo con el buscador y edita la ficha existente en lugar de crear otra.</td>
+                            </tr>
+                            <tr>
+                                <td>«No se puede eliminar: el cliente tiene pedidos…»</td>
+                                <td>Protección del histórico de ventas.</td>
+                                <td>No se borra. Si los datos son erróneos, corrígelos con <strong>Editar</strong>.</td>
+                            </tr>
+                            <tr>
+                                <td>«Revisa los campos marcados en rojo»</td>
+                                <td>Algún campo no cumple las reglas del formulario.</td>
+                                <td>Los campos con error se resaltan y muestran el motivo justo debajo.</td>
+                            </tr>
+                            <tr>
+                                <td>«Alguien se adelantó: la mesa ya no está disponible»</td>
+                                <td>Otra persona reservó esa mesa primero.</td>
+                                <td>Elige otra mesa; el salón se refresca solo.</td>
+                            </tr>
+                            <tr>
+                                <td>La carta aparece vacía</td>
+                                <td>No hay platillos, o el buscador no encuentra coincidencias.</td>
+                                <td>Borra el texto del buscador. Si sigue vacía, revisa el menú (apartado 7).</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>Buenas prácticas</h3>
+                    <ul class="manual-lista">
+                        <li>Cierra sesión con <strong>Salir</strong> al terminar el turno, sobre todo en
+                            equipos compartidos.</li>
+                        <li>Mueve los pedidos por el tablero conforme suceden las cosas: los indicadores del
+                            panel salen de ahí.</li>
+                        <li>Cancela los pedidos de prueba en cuanto termines de comprobar algo.</li>
+                        <li>Antes de crear un cliente, búscalo: casi siempre ya existe.</li>
+                        <li>Libera las mesas al terminar el servicio para que el salón refleje la realidad.</li>
+                    </ul>
+                </article>
+
+                <p class="manual-pie">
+                    Este manual describe la aplicación tal como está instalada. Si una pantalla no se
+                    comporta como se explica aquí, avisa a quien mantenga el sistema: o hay un fallo, o el
+                    manual se ha quedado desactualizado.
+                </p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script th:inline="none">
+    document.getElementById('btn-imprimir').addEventListener('click', () => window.print());
+
+    // Resalta en el índice el apartado que se está leyendo.
+    const enlaces = Array.from(document.querySelectorAll('.manual-indice a'));
+    const secciones = enlaces
+        .map(a => document.querySelector(a.getAttribute('href')))
+        .filter(Boolean);
+
+    if ('IntersectionObserver' in window && secciones.length) {
+        const observador = new IntersectionObserver(entradas => {
+            entradas.forEach(entrada => {
+                if (!entrada.isIntersecting) return;
+                enlaces.forEach(a => a.classList.toggle(
+                    'activo', a.getAttribute('href') === '#' + entrada.target.id));
+            });
+        }, { rootMargin: '-80px 0px -70% 0px' });
+        secciones.forEach(s => observador.observe(s));
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso denegado · Restaurante Sabor</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }</style>
+    <style th:replace="~{fragments/error-page :: estilos}"></style>
+</head>
+<body>
+<div th:replace="~{fragments/error-page :: pagina(
+        '🔒',
+        '403',
+        'Zona reservada al personal',
+        'Tu cuenta no tiene permisos para entrar aquí. Si crees que se trata de un error, contacta con el administrador del restaurante.')}"></div>
+</body>
+</html>

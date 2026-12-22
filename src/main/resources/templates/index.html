@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Inicio')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar('publico')}"></header>
+
+<main>
+    <section class="container section-tight">
+        <div class="hero" style="--hero-image: url('https://images.unsplash.com/photo-1514933651103-005eec06c04b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1934&q=80');">
+            <h1>Vive la Experiencia Sabor</h1>
+            <p>Descubre una fusión perfecta de ingredientes frescos, recetas artesanales y un ambiente inigualable. Tu mesa y nuestro menú te esperan.</p>
+            <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+                <a th:href="@{/menu}" class="btn btn-primary-solid">Ver Nuestro Menú</a>
+                <a th:href="@{/reservas}" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.5);">Reservar Mesa</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Nuestra historia -->
+    <section class="container section">
+        <div class="grid grid-2" style="align-items:center;gap:48px;">
+            <div>
+                <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80"
+                     alt="Interior del restaurante"
+                     style="width:100%;border-radius:var(--radius);box-shadow:var(--shadow-lg);" loading="lazy">
+            </div>
+            <div>
+                <span class="eyebrow">Nuestra historia</span>
+                <h2 class="serif" style="font-size:clamp(1.8rem,4vw,2.5rem);margin-bottom:18px;">Más de una década cocinando con alma</h2>
+                <p style="color:var(--muted);margin-bottom:14px;">
+                    Desde 2010, Restaurante Sabor ha sido el punto de encuentro para los amantes de la buena comida.
+                    Nos enorgullecemos de ofrecer platillos preparados con pasión, utilizando siempre los ingredientes
+                    locales más frescos.
+                </p>
+                <p style="color:var(--muted);margin-bottom:26px;">
+                    Nuestro compromiso es brindarte no sólo una comida, sino una experiencia culinaria memorable
+                    en un ambiente cálido y acogedor.
+                </p>
+                <div style="display:flex;gap:16px;flex-wrap:wrap;">
+                    <div class="stat-card" style="flex:1;min-width:150px;">
+                        <span class="stat-value amber">+10</span>
+                        <span class="stat-label">Años de servicio</span>
+                    </div>
+                    <div class="stat-card" style="flex:1;min-width:150px;">
+                        <span class="stat-value green">100%</span>
+                        <span class="stat-label">Ingredientes frescos</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Por qué elegirnos -->
+    <section class="section" style="background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);">
+        <div class="container">
+            <div class="section-head">
+                <span class="eyebrow">Por qué elegirnos</span>
+                <h2>Una experiencia cuidada de principio a fin</h2>
+                <p>Cada detalle está pensado para que tu visita valga la pena.</p>
+            </div>
+            <div class="grid grid-auto">
+                <article class="card card-hover" style="text-align:center;">
+                    <div style="font-size:2.6rem;margin-bottom:14px;">👨‍🍳</div>
+                    <h3 style="font-size:1.2rem;margin-bottom:10px;">Chefs Expertos</h3>
+                    <p style="color:var(--muted);">Nuestros chefs cuentan con años de experiencia creando platillos que deleitan el paladar.</p>
+                </article>
+                <article class="card card-hover" style="text-align:center;">
+                    <div style="font-size:2.6rem;margin-bottom:14px;">🌟</div>
+                    <h3 style="font-size:1.2rem;margin-bottom:10px;">Ambiente Único</h3>
+                    <p style="color:var(--muted);">Un lugar diseñado para que te relajes y disfrutes de momentos especiales.</p>
+                </article>
+                <article class="card card-hover" style="text-align:center;">
+                    <div style="font-size:2.6rem;margin-bottom:14px;">🚀</div>
+                    <h3 style="font-size:1.2rem;margin-bottom:10px;">Servicio Rápido</h3>
+                    <p style="color:var(--muted);">Atención de primera calidad para que no tengas que esperar por tu comida favorita.</p>
+                </article>
+                <article class="card card-hover" style="text-align:center;">
+                    <div style="font-size:2.6rem;margin-bottom:14px;">📦</div>
+                    <h3 style="font-size:1.2rem;margin-bottom:10px;">Pedidos a Domicilio</h3>
+                    <p style="color:var(--muted);">Arma tu pedido en línea y recíbelo en casa con el mismo sabor de siempre.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonios -->
+    <section class="container section">
+        <div class="section-head">
+            <span class="eyebrow">Testimonios</span>
+            <h2>Lo que dicen nuestros clientes</h2>
+            <p>Experiencias reales de quienes nos han visitado recientemente.</p>
+        </div>
+        <div id="testimonios-container" class="grid grid-auto">
+            <div class="empty-state">Cargando testimonios…</div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: carrito}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!--
+  Gestión de Clientes — Pasos 8 y 9 de la actividad.
+
+  El formulario conserva los nombres de campo del PDF (nombre, apellido,
+  telefono, correo) para que los localizadores By.name(...) de las pruebas
+  Selenium funcionen tal cual. El formulario contiene un único <button>, de
+  modo que By.tagName("button") acotado al formulario resuelve sin ambigüedad.
+-->
+<head th:replace="~{fragments/layout :: head('Gestión de Clientes')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar('admin')}"></header>
+
+<main>
+    <section class="container section-tight">
+
+        <div class="admin-header">
+            <h1>Gestión de Clientes</h1>
+            <p>Alta, edición, búsqueda y baja del directorio de clientes del restaurante.</p>
+            <div class="admin-actions">
+                <a th:href="@{/dashboard}" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.35);">← Volver al Panel</a>
+                <a th:href="@{/dashboard/productos}" class="btn btn-accent">Gestionar Menú</a>
+            </div>
+        </div>
+
+        <!-- Mensajes de éxito y error -->
+        <div th:if="${exito}" class="alert alert-success" id="mensaje-exito" role="status">
+            <span>✅</span><span th:text="${exito}">Operación realizada.</span>
+        </div>
+        <div th:if="${error}" class="alert alert-error" id="mensaje-error" role="alert">
+            <span>⚠️</span><span th:text="${error}">Ocurrió un problema.</span>
+        </div>
+
+        <div class="grid" style="grid-template-columns:minmax(300px,380px) 1fr;align-items:start;gap:26px;"
+             id="clientes-layout">
+
+            <!-- ============ Formulario ============ -->
+            <div class="panel" id="panel-formulario">
+                <div class="panel-head">
+                    <h2 th:text="${editando} ? 'Editar Cliente' : 'Nuevo Cliente'">Nuevo Cliente</h2>
+                    <span class="badge badge-info" th:if="${editando}" th:text="'ID ' + ${cliente.id}">ID 1</span>
+                </div>
+
+                <form th:action="@{/dashboard/clientes/guardar}" th:object="${cliente}" method="post"
+                      id="cliente-form" novalidate>
+
+                    <!-- Dentro del <form>: #fields requiere el th:object en contexto. -->
+                    <div th:if="${#fields.hasAnyErrors()}" class="alert alert-error" id="errores-formulario" role="alert">
+                        <span>⚠️</span><span>Revisa los campos marcados en rojo.</span>
+                    </div>
+
+                    <input type="hidden" th:field="*{id}">
+                    <input type="hidden" name="buscar" th:value="${buscar}">
+                    <input type="hidden" name="page" th:value="${paginaActual}">
+
+                    <div class="form-group">
+                        <label for="nombre">Nombre</label>
+                        <input type="text" id="nombre" th:field="*{nombre}"
+                               th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'"
+                               placeholder="Ej. Juan" autocomplete="off">
+                        <span class="field-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="apellido">Apellido</label>
+                        <input type="text" id="apellido" th:field="*{apellido}"
+                               th:classappend="${#fields.hasErrors('apellido')} ? 'is-invalid'"
+                               placeholder="Ej. Pérez" autocomplete="off">
+                        <span class="field-error" th:if="${#fields.hasErrors('apellido')}" th:errors="*{apellido}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="telefono">Teléfono</label>
+                        <input type="text" id="telefono" th:field="*{telefono}"
+                               th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'"
+                               placeholder="Ej. 5512345678" autocomplete="off">
+                        <span class="field-error" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="correo">Correo</label>
+                        <input type="email" id="correo" th:field="*{correo}"
+                               th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'"
+                               placeholder="Ej. juan@gmail.com" autocomplete="off">
+                        <span class="field-error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="direccion">Dirección <span style="font-weight:400;color:var(--muted);">(opcional)</span></label>
+                        <input type="text" id="direccion" th:field="*{direccion}"
+                               th:classappend="${#fields.hasErrors('direccion')} ? 'is-invalid'"
+                               placeholder="Calle, Número, Colonia" autocomplete="off">
+                        <span class="field-error" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}"></span>
+                    </div>
+
+                    <!-- Único botón del formulario, para que By.tagName acotado
+                         a #cliente-form resuelva sin ambigüedad (Paso 15). -->
+                    <button type="submit" id="btn-guardar" class="btn-confirm">Guardar</button>
+                </form>
+
+                <a th:if="${editando}" th:href="@{/dashboard/clientes(page=${paginaActual},buscar=${buscar})}"
+                   id="btn-cancelar" class="btn btn-ghost" style="width:100%;margin-top:10px;">Cancelar edición</a>
+            </div>
+
+            <!-- ============ Listado ============ -->
+            <div class="panel" id="panel-listado">
+                <div class="panel-head">
+                    <h2>Clientes registrados
+                        <span class="badge badge-neutral" id="total-clientes" th:text="${totalClientes}">0</span>
+                    </h2>
+
+                    <form th:action="@{/dashboard/clientes}" method="get" id="form-busqueda"
+                          style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <div class="search-box">
+                            <span class="search-icon" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none"
+                                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+                                </svg>
+                            </span>
+                            <label for="buscar" class="sr-only">Buscar por nombre o correo</label>
+                            <input type="search" id="buscar" name="buscar" th:value="${buscar}"
+                                   placeholder="Buscar por nombre o correo…" autocomplete="off">
+                        </div>
+                        <button type="submit" id="btn-buscar" class="btn btn-ghost">Buscar</button>
+                        <a th:if="${buscar != null and !buscar.isEmpty()}" th:href="@{/dashboard/clientes}"
+                           id="btn-limpiar" class="btn btn-ghost">Limpiar</a>
+                    </form>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="data-table" id="tabla-clientes">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Apellido</th>
+                                <th>Correo</th>
+                                <th>Teléfono</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="c : ${clientes}" th:id="'cliente-fila-' + ${c.id}">
+                                <td th:text="${c.nombre}">Juan</td>
+                                <td th:text="${c.apellido}">Pérez</td>
+                                <td th:text="${c.correo}">juan@gmail.com</td>
+                                <td th:text="${c.telefono}">5512345678</td>
+                                <td>
+                                    <div class="row-actions">
+                                        <a th:href="@{/dashboard/clientes/editar/{id}(id=${c.id},page=${paginaActual},buscar=${buscar})}"
+                                           th:id="'editar-' + ${c.id}" class="btn btn-xs btn-info">Editar</a>
+
+                                        <form th:action="@{/dashboard/clientes/eliminar/{id}(id=${c.id})}" method="post"
+                                              style="display:inline;"
+                                              onsubmit="return confirm('¿Seguro que deseas eliminar este cliente?');">
+                                            <input type="hidden" name="buscar" th:value="${buscar}">
+                                            <input type="hidden" name="page" th:value="${paginaActual}">
+                                            <button type="submit" th:id="'eliminar-' + ${c.id}"
+                                                    class="btn btn-xs btn-danger">Borrar</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(clientes)}" id="fila-vacia">
+                                <td colspan="5" class="table-empty">
+                                    <div style="font-size:2rem;margin-bottom:8px;">🔍</div>
+                                    <strong th:if="${buscar != null and !buscar.isEmpty()}">
+                                        No hay clientes que coincidan con la búsqueda.
+                                    </strong>
+                                    <strong th:unless="${buscar != null and !buscar.isEmpty()}">
+                                        Todavía no hay clientes registrados.
+                                    </strong>
+                                    <div style="margin-top:6px;color:var(--muted);">
+                                        Usa el formulario de la izquierda para dar de alta al primero.
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginación -->
+                <div class="pagination" th:if="${totalPaginas > 1}">
+                    <a th:href="@{/dashboard/clientes(page=${paginaActual - 1},buscar=${buscar})}"
+                       id="btn-anterior" class="btn btn-ghost"
+                       th:classappend="${paginaActual == 0} ? 'disabled'"
+                       th:style="${paginaActual == 0} ? 'pointer-events:none;opacity:0.5;' : ''">Anterior</a>
+
+                    <span class="page-info" id="page-info"
+                          th:text="'Página ' + (${paginaActual} + 1) + ' de ' + ${totalPaginas}">Página 1 de 1</span>
+
+                    <a th:href="@{/dashboard/clientes(page=${paginaActual + 1},buscar=${buscar})}"
+                       id="btn-siguiente" class="btn btn-ghost"
+                       th:style="${paginaActual >= totalPaginas - 1} ? 'pointer-events:none;opacity:0.5;' : ''">Siguiente</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<style>
+    @media (max-width: 900px) {
+        #clientes-layout { grid-template-columns: 1fr !important; }
+    }
+</style>
+
+</body>
+</html>

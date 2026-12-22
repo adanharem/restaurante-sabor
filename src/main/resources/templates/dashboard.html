@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Panel de Administración')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar('admin')}"></header>
+
+<main>
+    <section class="container section-tight">
+
+        <div class="admin-header">
+            <h1>Panel de Administración</h1>
+            <p>Estadísticas, ventas y operación del restaurante en un solo lugar.</p>
+            <div class="admin-actions">
+                <a th:href="@{/dashboard/pedidos-live}" class="btn btn-success">Pedidos en Vivo</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/dashboard/clientes}" class="btn btn-info">Gestionar Clientes</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/dashboard/productos}" class="btn btn-accent">Gestionar Menú</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/dashboard/empleados/nuevo}" class="btn btn-outline"
+                   style="color:#fff;border-color:rgba(255,255,255,0.35);">Nuevo Empleado</a>
+                <a th:href="@{/dashboard/manual}" class="btn btn-outline"
+                   style="color:#fff;border-color:rgba(255,255,255,0.35);">📘 Manual de Usuario</a>
+            </div>
+        </div>
+
+        <!-- Indicadores -->
+        <div class="stat-grid">
+            <div class="stat-card">
+                <span class="stat-label">Ingresos Totales</span>
+                <span class="stat-value green"
+                      th:text="'$' + ${#numbers.formatDecimal(totalVentas, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+                <span class="stat-note">Pedidos no cancelados</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Total de Pedidos</span>
+                <span class="stat-value blue" th:text="${totalPedidos}">0</span>
+                <span class="stat-note"><span th:text="${pedidosEntregados}">0</span> entregados</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Pedidos Pendientes</span>
+                <span class="stat-value amber" th:text="${pedidosPendientes}">0</span>
+                <span class="stat-note">Esperando preparación</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Clientes Registrados</span>
+                <span class="stat-value red" th:text="${totalClientes}">0</span>
+                <span class="stat-note"><span th:text="${totalProductos}">0</span> platillos en el menú</span>
+            </div>
+        </div>
+
+        <!-- Gráficas -->
+        <div class="grid grid-2" style="margin-bottom:26px;">
+            <div class="panel">
+                <div class="panel-head"><h2>Ingresos de los últimos 7 días</h2></div>
+                <div style="position:relative;height:300px;">
+                    <canvas id="ingresosChart"></canvas>
+                </div>
+            </div>
+            <div class="panel">
+                <div class="panel-head"><h2>Pedidos por estado</h2></div>
+                <div style="position:relative;height:300px;">
+                    <canvas id="pedidosChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Últimos pedidos -->
+        <div class="panel">
+            <div class="panel-head">
+                <h2>Últimos 10 Pedidos</h2>
+                <a th:href="@{/dashboard/pedidos-live}" class="btn btn-sm btn-ghost">Ver tablero en vivo →</a>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Folio</th>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Detalles</th>
+                            <th>Estado</th>
+                            <th style="text-align:right;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="pedido : ${pedidos}">
+                            <td th:text="'#' + ${pedido.id}">#1</td>
+                            <!-- getFechaTexto() tolera fecha nula; antes #temporals.format
+                                 rompía la plantilla entera si el pedido no tenía fecha. -->
+                            <td th:text="${pedido.fechaTexto}">01/01/2026 12:00</td>
+                            <td th:text="${pedido.cliente != null ? pedido.cliente.nombreCompleto : 'Invitado'}">Juan Pérez</td>
+                            <td class="wrap" th:text="${pedido.detalles}">1x Pizza</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${pedido.estado?.name() == 'ENTREGADO'} ? 'badge-success' :
+                                                      (${pedido.estado?.name() == 'CANCELADO'} ? 'badge-danger' :
+                                                      (${pedido.estado?.name() == 'PENDIENTE'} ? 'badge-warning' : 'badge-info'))"
+                                      th:text="${pedido.estado != null ? pedido.estado.etiqueta : '—'}">Pendiente</span>
+                            </td>
+                            <td class="numeric"
+                                th:text="'$' + ${#numbers.formatDecimal(pedido.total != null ? pedido.total : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(pedidos)}">
+                            <td colspan="6" class="table-empty">
+                                <div style="font-size:2rem;margin-bottom:8px;">🧾</div>
+                                <strong>Todavía no hay pedidos registrados.</strong>
+                                <div style="margin-top:6px;color:var(--muted);">
+                                    Los pedidos aparecerán aquí en cuanto se realice la primera compra.
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    // Series calculadas en el servidor a partir de pedidos reales.
+    const DIAS = /*[[${graficaDias}]]*/ [];
+    const IMPORTES = /*[[${graficaImportes}]]*/ [];
+    const ESTADO_ETIQUETAS = /*[[${estadoEtiquetas}]]*/ [];
+    const ESTADO_VALORES = /*[[${estadoValores}]]*/ [];
+
+    const moneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+
+    const ctxIngresos = document.getElementById('ingresosChart').getContext('2d');
+    const degradado = ctxIngresos.createLinearGradient(0, 0, 0, 300);
+    degradado.addColorStop(0, 'rgba(16, 185, 129, 0.45)');
+    degradado.addColorStop(1, 'rgba(16, 185, 129, 0)');
+
+    new Chart(ctxIngresos, {
+        type: 'line',
+        data: {
+            labels: DIAS,
+            datasets: [{
+                label: 'Ingresos',
+                data: IMPORTES,
+                borderColor: '#10b981',
+                backgroundColor: degradado,
+                borderWidth: 3,
+                pointBackgroundColor: '#fff',
+                pointBorderColor: '#10b981',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                fill: true,
+                tension: 0.35
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                    padding: 12,
+                    cornerRadius: 8,
+                    displayColors: false,
+                    callbacks: { label: (ctx) => moneda.format(ctx.parsed.y) }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#e2e8f0' },
+                    border: { display: false },
+                    ticks: { callback: (valor) => moneda.format(valor) }
+                },
+                x: { grid: { display: false }, border: { display: false } }
+            }
+        }
+    });
+
+    const hayPedidos = ESTADO_VALORES.some(v => v > 0);
+    new Chart(document.getElementById('pedidosChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: hayPedidos ? ESTADO_ETIQUETAS : ['Sin pedidos'],
+            datasets: [{
+                data: hayPedidos ? ESTADO_VALORES : [1],
+                backgroundColor: hayPedidos
+                    ? ['#f59e0b', '#3b82f6', '#10b981', '#64748b', '#ef4444']
+                    : ['#e2e8f0'],
+                borderWidth: 0,
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { font: { family: 'Outfit', size: 13 }, usePointStyle: true, padding: 18 }
+                },
+                tooltip: { enabled: hayPedidos }
+            }
+        }
+    });
+    /*]]>*/
+</script>
+
+</body>
+</html>

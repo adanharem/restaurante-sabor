@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Gestión de Menú')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar('admin')}"></header>
+
+<main>
+    <section class="container section-tight">
+
+        <div class="admin-header">
+            <h1>Gestión del Menú</h1>
+            <p>Alta, edición y baja de los platillos disponibles para los clientes.</p>
+            <div class="admin-actions">
+                <a th:href="@{/dashboard}" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.35);">← Volver al Panel</a>
+                <a th:href="@{/dashboard/clientes}" class="btn btn-info">Gestionar Clientes</a>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <h2>Productos
+                    <span class="badge badge-neutral" id="total-productos">0</span>
+                </h2>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                    <div class="search-box">
+                        <span class="search-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none"
+                                 viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+                            </svg>
+                        </span>
+                        <label for="searchInput" class="sr-only">Buscar producto</label>
+                        <input type="search" id="searchInput" placeholder="Buscar por nombre o categoría…" autocomplete="off">
+                    </div>
+                    <button class="btn btn-success" type="button" id="btn-nuevo">+ Agregar Producto</button>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Imagen</th>
+                            <th>Nombre</th>
+                            <th>Categoría</th>
+                            <th style="text-align:right;">Precio</th>
+                            <th>Unidad</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productos-tbody"></tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <button class="btn btn-ghost" type="button" id="btn-prev">Anterior</button>
+                <span class="page-info" id="page-info">Página 1 de 1</span>
+                <button class="btn btn-ghost" type="button" id="btn-next">Siguiente</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Modal de alta/edición -->
+<div class="modal-overlay" id="crud-modal">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-header">
+            <h2 id="modal-title">Agregar Producto</h2>
+            <button class="close-modal" type="button" id="btn-cerrar-modal" aria-label="Cerrar">&times;</button>
+        </div>
+
+        <form id="crud-form" novalidate>
+            <input type="hidden" id="prod-id">
+
+            <div class="form-group">
+                <label for="prod-name">Nombre</label>
+                <input type="text" id="prod-name" minlength="2" maxlength="120" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="prod-category">Categoría</label>
+                    <input type="text" id="prod-category" maxlength="60" required>
+                </div>
+                <div class="form-group">
+                    <label for="prod-unit">Unidad</label>
+                    <input type="text" id="prod-unit" maxlength="20" placeholder="pza, orden, plato" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="prod-price">Precio (MXN)</label>
+                <input type="number" step="0.01" min="0.01" max="99999.99" id="prod-price" required>
+            </div>
+
+            <div class="form-group">
+                <label for="prod-image">Imagen</label>
+                <input type="text" id="prod-image" maxlength="500" placeholder="assets/pizza.png o https://…" required>
+                <span class="field-hint">Ruta interna del proyecto o URL completa.</span>
+            </div>
+
+            <div id="modal-error" class="alert alert-error" style="display:none;" role="alert"></div>
+
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
+                <button type="button" class="btn btn-ghost" id="btn-cancelar-modal">Cancelar</button>
+                <button type="submit" class="btn btn-success" id="btn-guardar-producto">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    let productos = [];
+    let currentPage = 0;
+    let totalPages = 1;
+    const pageSize = 10;
+
+    const modal = document.getElementById('crud-modal');
+    const modalError = document.getElementById('modal-error');
+    const tbody = document.getElementById('productos-tbody');
+
+    async function cargarProductos() {
+        try {
+            const search = document.getElementById('searchInput').value;
+            const res = await apiFetch(`/api/productos?page=${currentPage}&size=${pageSize}&search=${encodeURIComponent(search)}`);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+
+            const pageData = await res.json();
+            productos = pageData.content || [];
+            totalPages = pageData.totalPages || 0;
+
+            if (currentPage > 0 && currentPage >= totalPages) {
+                currentPage = Math.max(totalPages - 1, 0);
+                return cargarProductos();
+            }
+
+            document.getElementById('total-productos').textContent = pageData.totalElements ?? 0;
+            document.getElementById('page-info').textContent =
+                `Página ${totalPages === 0 ? 0 : currentPage + 1} de ${totalPages || 0}`;
+            document.getElementById('btn-prev').disabled = currentPage === 0;
+            document.getElementById('btn-next').disabled = currentPage >= totalPages - 1;
+
+            renderTabla();
+        } catch (e) {
+            console.error(e);
+            toast('No se pudo cargar el listado de productos.', 'error');
+        }
+    }
+
+    function renderTabla() {
+        if (productos.length === 0) {
+            tbody.innerHTML = `
+                <tr><td colspan="7" class="table-empty">
+                    <div style="font-size:2rem;margin-bottom:8px;">🍽️</div>
+                    <strong>No hay productos que mostrar.</strong>
+                </td></tr>`;
+            return;
+        }
+
+        // Todos los campos se escapan: el nombre de un platillo es texto libre
+        // que un administrador escribe y antes se inyectaba tal cual en el DOM.
+        tbody.innerHTML = productos.map(p => `
+            <tr>
+                <td>${esc(p.id)}</td>
+                <td><img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" width="46" height="46"
+                         style="border-radius:8px;object-fit:cover;" loading="lazy"></td>
+                <td>${esc(p.name)}</td>
+                <td><span class="badge badge-neutral">${esc(p.category)}</span></td>
+                <td class="numeric">$${Number(p.price).toFixed(2)}</td>
+                <td>${esc(p.unit)}</td>
+                <td>
+                    <div class="row-actions">
+                        <button class="btn btn-xs btn-info" type="button" data-editar="${esc(p.id)}">Editar</button>
+                        <button class="btn btn-xs btn-danger" type="button" data-borrar="${esc(p.id)}">Borrar</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+
+        // Sin Number(): los identificadores de CockroachDB tienen 19 cifras y
+        // JavaScript los redondea, con lo que editar o borrar apuntaba a un
+        // platillo inexistente.
+        tbody.querySelectorAll('[data-editar]').forEach(b =>
+            b.addEventListener('click', () => editarProducto(b.dataset.editar)));
+        tbody.querySelectorAll('[data-borrar]').forEach(b =>
+            b.addEventListener('click', () => eliminarProducto(b.dataset.borrar)));
+    }
+
+    function cambiarPagina(delta) {
+        const destino = currentPage + delta;
+        if (destino < 0 || destino >= totalPages) return;
+        currentPage = destino;
+        cargarProductos();
+    }
+
+    function abrirModal(prod = null) {
+        const form = document.getElementById('crud-form');
+        form.reset();
+        modalError.style.display = 'none';
+        modalError.textContent = '';
+
+        if (prod) {
+            document.getElementById('modal-title').textContent = 'Editar Producto';
+            document.getElementById('prod-id').value = prod.id;
+            document.getElementById('prod-name').value = prod.name ?? '';
+            document.getElementById('prod-category').value = prod.category ?? '';
+            document.getElementById('prod-price').value = prod.price ?? '';
+            document.getElementById('prod-image').value = prod.image ?? '';
+            document.getElementById('prod-unit').value = prod.unit ?? '';
+        } else {
+            document.getElementById('modal-title').textContent = 'Agregar Producto';
+            document.getElementById('prod-id').value = '';
+        }
+
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        document.getElementById('prod-name').focus();
+    }
+
+    function cerrarModalProducto() {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function editarProducto(id) {
+        const prod = productos.find(p => String(p.id) === String(id));
+        if (prod) abrirModal(prod);
+    }
+
+    async function eliminarProducto(id) {
+        const prod = productos.find(p => String(p.id) === String(id));
+        const nombre = prod ? prod.name : 'este producto';
+        if (!confirm(`¿Seguro que deseas eliminar "${nombre}"?`)) return;
+
+        try {
+            const res = await apiFetch(`/api/productos/${encodeURIComponent(id)}`, { method: 'DELETE' });
+            if (res.ok) {
+                toast('Producto eliminado.', 'exito');
+                cargarProductos();
+            } else if (res.status === 401 || res.status === 403) {
+                toast('No tienes permisos para eliminar productos.', 'error');
+            } else if (res.status === 404) {
+                toast('Ese platillo ya no existe en el menú.', 'error');
+            } else {
+                toast('No se pudo eliminar el producto.', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            toast('Sin conexión con el servidor.', 'error');
+        }
+    }
+
+    document.getElementById('crud-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const id = document.getElementById('prod-id').value;
+        const payload = {
+            name: document.getElementById('prod-name').value.trim(),
+            category: document.getElementById('prod-category').value.trim(),
+            price: parseFloat(document.getElementById('prod-price').value),
+            image: document.getElementById('prod-image').value.trim(),
+            unit: document.getElementById('prod-unit').value.trim()
+        };
+
+        const boton = document.getElementById('btn-guardar-producto');
+        boton.disabled = true;
+        boton.textContent = 'Guardando…';
+
+        try {
+            const res = await apiFetch(id ? `/api/productos/${encodeURIComponent(id)}` : '/api/productos', {
+                method: id ? 'PUT' : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) {
+                cerrarModalProducto();
+                toast(id ? 'Producto actualizado.' : 'Producto creado.', 'exito');
+                cargarProductos();
+            } else if (res.status === 400) {
+                const cuerpo = await res.json();
+                const campos = cuerpo.campos || cuerpo;
+                modalError.textContent = Object.values(campos).join(' · ');
+                modalError.style.display = 'flex';
+            } else if (res.status === 403) {
+                modalError.textContent = 'No tienes permisos para modificar el menú.';
+                modalError.style.display = 'flex';
+            } else {
+                modalError.textContent = 'No se pudo guardar el producto.';
+                modalError.style.display = 'flex';
+            }
+        } catch (error) {
+            console.error(error);
+            modalError.textContent = 'Sin conexión con el servidor.';
+            modalError.style.display = 'flex';
+        } finally {
+            boton.disabled = false;
+            boton.textContent = 'Guardar';
+        }
+    });
+
+    document.getElementById('btn-nuevo').addEventListener('click', () => abrirModal());
+    document.getElementById('btn-cerrar-modal').addEventListener('click', cerrarModalProducto);
+    document.getElementById('btn-cancelar-modal').addEventListener('click', cerrarModalProducto);
+    document.getElementById('btn-prev').addEventListener('click', () => cambiarPagina(-1));
+    document.getElementById('btn-next').addEventListener('click', () => cambiarPagina(1));
+
+    modal.addEventListener('click', (e) => { if (e.target === modal) cerrarModalProducto(); });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('active')) cerrarModalProducto();
+    });
+
+    // Búsqueda con debounce en lugar de exigir Enter y relanzar en cada tecla.
+    document.getElementById('searchInput').addEventListener('input', debounce(() => {
+        currentPage = 0;
+        cargarProductos();
+    }, 350));
+
+    cargarProductos();
+</script>
+
+</body>
+</html>

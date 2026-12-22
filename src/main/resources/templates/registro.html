@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Crear Cuenta')}"></head>
+<body>
+
+<main class="auth-page">
+    <a th:href="@{/}" class="back-home">
+        <span aria-hidden="true">←</span> Volver al inicio
+    </a>
+
+    <div class="auth-container">
+        <h1 class="logo-text">Restaurante<span>Sabor</span></h1>
+        <h2>Crear Cuenta</h2>
+
+        <form th:action="@{/registro}" th:object="${registro}" method="post" class="auth-form" novalidate>
+            <!-- #fields necesita el contexto del formulario: fuera de <form> con
+                 th:object, Thymeleaf lanza "Could not bind form errors". -->
+            <div th:if="${#fields.hasAnyErrors()}" class="alert-msg error-msg" role="alert">
+                Revisa los datos marcados en rojo.
+            </div>
+
+            <div class="form-group">
+                <label for="username">Usuario</label>
+                <input type="text" id="username" th:field="*{username}"
+                       th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'"
+                       placeholder="Elige un usuario" required autofocus autocomplete="username">
+                <span class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+                <span class="field-hint" th:unless="${#fields.hasErrors('username')}">Entre 3 y 30 caracteres, sin espacios.</span>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" th:field="*{password}"
+                       th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                       placeholder="••••••••" required autocomplete="new-password">
+                <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                <span class="field-hint" th:unless="${#fields.hasErrors('password')}">Mínimo 6 caracteres.</span>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmarPassword">Confirmar Contraseña</label>
+                <input type="password" id="confirmarPassword" th:field="*{confirmarPassword}"
+                       th:classappend="${#fields.hasErrors('confirmarPassword')} ? 'is-invalid'"
+                       placeholder="••••••••" required autocomplete="new-password">
+                <span class="field-error" th:if="${#fields.hasErrors('confirmarPassword')}" th:errors="*{confirmarPassword}"></span>
+            </div>
+
+            <button type="submit" class="btn-login">Registrarse</button>
+        </form>
+
+        <div class="auth-footer">
+            ¿Ya tienes cuenta? <a th:href="@{/login}">Inicia Sesión</a>
+        </div>
+    </div>
+</main>
+
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+</body>
+</html>

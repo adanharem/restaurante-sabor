@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Plantilla común de las páginas de error. Las tres versiones anteriores
+  (error, 404 y 500) repetían 120 líneas de CSS casi idénticas.
+-->
+<body>
+<div th:fragment="pagina(icono, codigo, titulo, mensaje)" class="error-page">
+    <div class="error-bg" aria-hidden="true"></div>
+    <div class="error-container">
+        <div class="error-icon" th:text="${icono}">⚠️</div>
+        <h1 class="error-code" th:text="${codigo}">Error</h1>
+        <h2 class="error-title" th:text="${titulo}">Algo salió mal</h2>
+        <p class="error-message" th:text="${mensaje}">Descripción del problema.</p>
+        <div class="error-actions">
+            <a th:href="@{/}" class="btn-home">Volver al Inicio</a>
+            <a th:href="@{/menu}" class="btn-home btn-home-ghost">Ver el Menú</a>
+        </div>
+    </div>
+</div>
+
+<style th:fragment="estilos">
+    .error-page {
+        min-height: 100vh;
+        display: flex; align-items: center; justify-content: center;
+        position: relative; overflow: hidden; padding: 40px 20px;
+        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+        color: #fff;
+    }
+    .error-bg {
+        position: absolute; inset: 0;
+        background: url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-1.2.1&auto=format&fit=crop&w=1934&q=80') center/cover;
+        opacity: 0.15; filter: blur(4px); z-index: 0;
+    }
+    .error-container {
+        position: relative; z-index: 1; text-align: center;
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 56px 40px; border-radius: 28px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        max-width: 600px; width: 100%;
+        animation: errorIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes errorIn { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: translateY(0); } }
+
+    .error-icon { font-size: 3.4rem; margin-bottom: 16px; animation: flotar 2.4s ease-in-out infinite; }
+    @keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+    .error-code {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: clamp(3.5rem, 12vw, 6rem); line-height: 1;
+        background: linear-gradient(to right, #ef4444, #f59e0b);
+        -webkit-background-clip: text; background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 16px;
+    }
+    .error-title { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 600; margin-bottom: 14px; color: #f8fafc; }
+    .error-message { color: #94a3b8; font-size: 1.05rem; line-height: 1.65; margin-bottom: 34px; }
+
+    .error-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn-home {
+        display: inline-block; padding: 14px 32px; background: #dc2626; color: #fff;
+        text-decoration: none; border-radius: 999px; font-weight: 600; font-size: 1.02rem;
+        transition: all 0.3s ease; border: 2px solid transparent;
+        box-shadow: 0 10px 20px -6px rgba(220, 38, 38, 0.45);
+    }
+    .btn-home:hover { background: transparent; border-color: #dc2626; color: #f87171; transform: translateY(-3px); }
+    .btn-home-ghost {
+        background: transparent; border-color: rgba(255,255,255,0.25);
+        color: #e2e8f0; box-shadow: none;
+    }
+    .btn-home-ghost:hover { border-color: #f59e0b; color: #fbbf24; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .error-icon, .error-container { animation: none; }
+    }
+</style>
+</body>
+</html>

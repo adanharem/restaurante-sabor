@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Reservas')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar('publico')}"></header>
+
+<main>
+    <section class="container section-tight">
+        <div class="hero" style="--hero-image: url('https://images.unsplash.com/photo-1552566626-52f8b828add9?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80');padding:70px 24px;">
+            <h1 style="font-size:clamp(1.9rem,5vw,3rem);">Reserva tu Mesa</h1>
+            <p>Selecciona una mesa disponible para asegurar tu lugar. Si eres administrador, puedes gestionar el estado del salón.</p>
+        </div>
+    </section>
+
+    <section class="container" style="padding-bottom:40px;">
+        <!-- Aviso para invitados: antes el botón fallaba en silencio sin sesión. -->
+        <div sec:authorize="!isAuthenticated()" class="alert alert-info">
+            <span>ℹ️</span>
+            <span>
+                Para reservar una mesa necesitas
+                <a th:href="@{/login}" style="font-weight:700;">iniciar sesión</a>
+                o <a th:href="@{/registro}" style="font-weight:700;">crear una cuenta</a>.
+                Mientras tanto puedes consultar la disponibilidad en tiempo real.
+            </span>
+        </div>
+
+        <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:24px;">
+            <span class="badge badge-success">Disponible</span>
+            <span class="badge badge-warning">Reservada</span>
+            <span class="badge badge-danger">Ocupada</span>
+        </div>
+
+        <div id="mesas-grid" class="mesas-grid" aria-live="polite"></div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: carrito}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    // Los controles de sala se muestran a todo el personal, no sólo al
+    // administrador: la API permite cambiar el estado de una mesa a cualquier
+    // rol de staff, y ocultarlos al resto dejaba a meseros y cajeros sin poder
+    // liberar u ocupar mesas desde la propia pantalla del salón.
+    const ES_STAFF = /*[[${#authorization.expression('hasAnyRole(''ADMIN'',''MESERO'',''COCINERO'',''CAJERO'')')}]]*/ false;
+    const ESTA_AUTENTICADO = /*[[${#authorization.expression('isAuthenticated()')}]]*/ false;
+
+    let mesasLocal = [];
+
+    const ESTILOS_MESA = {
+        DISPONIBLE: { clase: 'mesa-disponible', badge: 'badge-success', texto: 'Disponible' },
+        RESERVADA:  { clase: 'mesa-reservada',  badge: 'badge-warning', texto: 'Reservada' },
+        OCUPADA:    { clase: 'mesa-ocupada',    badge: 'badge-danger',  texto: 'Ocupada' }
+    };
+
+    async function cargarMesas() {
+        try {
+            const response = await apiFetch('/api/mesas');
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            mesasLocal = await response.json();
+            renderMesas(mesasLocal);
+        } catch (error) {
+            console.error('Error al cargar las mesas:', error);
+            document.getElementById('mesas-grid').innerHTML = `
+                <div class="empty-state">
+                    <div class="icon">⚠️</div>
+                    <h3>No se pudo cargar el salón</h3>
+                    <p>Revisa tu conexión e inténtalo de nuevo.</p>
+                </div>`;
+        }
+    }
+
+    function renderMesas(mesas) {
+        const grid = document.getElementById('mesas-grid');
+
+        if (!mesas.length) {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <div class="icon">🪑</div>
+                    <h3>Todavía no hay mesas configuradas</h3>
+                    <p>Un administrador debe darlas de alta.</p>
+                </div>`;
+            return;
+        }
+
+        // Todos los valores dinámicos pasan por esc(): el nombre de quien
+        // reserva lo elige el propio usuario al registrarse y llegaba al DOM
+        // sin filtrar.
+        grid.innerHTML = mesas.map(mesa => {
+            const estilo = ESTILOS_MESA[mesa.estado] || ESTILOS_MESA.OCUPADA;
+            const disponible = mesa.estado === 'DISPONIBLE';
+
+            let accionUsuario = '';
+            if (!ES_STAFF) {
+                accionUsuario = disponible
+                    ? `<div class="mesa-acciones">
+                           <button class="btn btn-success" type="button" data-reservar="${esc(mesa.id)}">
+                               ${ESTA_AUTENTICADO ? 'Reservar Ahora' : 'Inicia sesión para reservar'}
+                           </button>
+                       </div>`
+                    : `<div class="mesa-acciones">
+                           <button class="btn btn-ghost" type="button" disabled>No Disponible</button>
+                       </div>`;
+            }
+
+            let accionAdmin = '';
+            if (ES_STAFF) {
+                const boton = (estado, clase, etiqueta) => mesa.estado === estado ? '' :
+                    `<button class="btn btn-xs ${clase}" type="button" data-estado="${estado}" data-mesa="${esc(mesa.id)}">${etiqueta}</button>`;
+                accionAdmin = `
+                    <div class="mesa-acciones admin">
+                        ${boton('OCUPADA', 'btn-danger', 'Marcar Ocupada')}
+                        ${boton('DISPONIBLE', 'btn-success', 'Liberar Mesa')}
+                        ${boton('RESERVADA', 'btn-accent', 'Marcar Reservada')}
+                    </div>`;
+            }
+
+            const reserva = mesa.reservadaPor ? `
+                <div class="mesa-reserva">
+                    <span aria-hidden="true">👤</span>
+                    <div>
+                        <span class="etiqueta">Reservado a nombre de</span>
+                        <span class="valor">${esc(mesa.reservadaPor)}</span>
+                    </div>
+                </div>` : '';
+
+            return `
+                <article class="mesa-card ${estilo.clase}">
+                    <div class="mesa-bar"></div>
+                    <div class="mesa-body">
+                        <h3>Mesa ${esc(mesa.numero)}</h3>
+                        <div class="mesa-capacidad">
+                            <span aria-hidden="true">👥</span>
+                            <span>Capacidad: ${esc(mesa.capacidad)} personas</span>
+                        </div>
+                        <span class="badge ${estilo.badge}">${estilo.texto}</span>
+                        ${reserva}
+                    </div>
+                    ${accionUsuario}
+                    ${accionAdmin}
+                </article>`;
+        }).join('');
+
+        // El identificador se pasa tal cual, sin Number(): los de CockroachDB
+        // tienen 19 cifras y JavaScript los redondearía, dejando de apuntar a
+        // ninguna mesa real (respuesta 404 en cada acción).
+        grid.querySelectorAll('[data-reservar]').forEach(boton => {
+            boton.addEventListener('click', () => reservarMesa(boton.dataset.reservar));
+        });
+        grid.querySelectorAll('[data-mesa]').forEach(boton => {
+            boton.addEventListener('click', () => cambiarEstado(boton.dataset.mesa, boton.dataset.estado));
+        });
+    }
+
+    async function reservarMesa(id) {
+        if (!ESTA_AUTENTICADO) {
+            window.location.href = '/login';
+            return;
+        }
+        if (!confirm('¿Deseas reservar esta mesa?')) return;
+
+        try {
+            const response = await apiFetch(`/api/mesas/${encodeURIComponent(id)}/reservar`, { method: 'POST' });
+            if (response.ok) {
+                toast('¡Mesa reservada con éxito!', 'exito');
+            } else if (response.status === 409) {
+                toast('Alguien se adelantó: la mesa ya no está disponible.', 'aviso');
+            } else if (response.status === 401 || response.status === 403) {
+                toast('Tu sesión expiró. Vuelve a iniciar sesión.', 'error');
+            } else if (response.status === 404) {
+                toast('Esa mesa ya no existe en el salón.', 'error');
+            } else {
+                toast('No se pudo completar la reserva.', 'error');
+            }
+        } catch (error) {
+            console.error(error);
+            toast('Sin conexión con el servidor.', 'error');
+        } finally {
+            // Se recarga siempre desde el servidor: la actualización optimista
+            // anterior dejaba la tarjeta en un estado que no era el real.
+            cargarMesas();
+        }
+    }
+
+    async function cambiarEstado(id, nuevoEstado) {
+        try {
+            const response = await apiFetch(
+                `/api/mesas/${encodeURIComponent(id)}/estado?estado=${encodeURIComponent(nuevoEstado)}`,
+                { method: 'PUT' });
+            if (response.ok) {
+                toast(`Mesa actualizada a ${nuevoEstado.toLowerCase()}.`, 'info');
+            } else if (response.status === 401 || response.status === 403) {
+                toast('No tienes permisos para cambiar el estado de las mesas.', 'error');
+            } else if (response.status === 404) {
+                toast('Esa mesa ya no existe en el salón.', 'error');
+            } else {
+                toast('Error al cambiar el estado.', 'error');
+            }
+        } catch (error) {
+            console.error(error);
+            toast('Sin conexión con el servidor.', 'error');
+        } finally {
+            cargarMesas();
+        }
+    }
+
+    cargarMesas();
+
+    // El sondeo se detiene cuando la pestaña no está visible, para no seguir
+    // consultando la API en segundo plano indefinidamente.
+    let sondeo = setInterval(cargarMesas, 15000);
+    document.addEventListener('visibilitychange', () => {
+        clearInterval(sondeo);
+        if (!document.hidden) {
+            cargarMesas();
+            sondeo = setInterval(cargarMesas, 15000);
+        }
+    });
+    /*]]>*/
+</script>
+
+</body>
+</html>

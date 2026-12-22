@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Menú')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar('publico')}"></header>
+
+<main>
+    <section class="container section-tight">
+        <div class="section-head" style="margin-bottom:28px;">
+            <span class="eyebrow">Carta del día</span>
+            <h2>Menú a la Carta</h2>
+            <p>Encuentra tus platillos favoritos, preparados al momento con la más alta calidad.</p>
+        </div>
+
+        <div style="display:flex;justify-content:center;margin-bottom:34px;">
+            <div class="search-box">
+                <span class="search-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="none"
+                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+                    </svg>
+                </span>
+                <label for="menuSearchInput" class="sr-only">Buscar platillo o categoría</label>
+                <input type="search" id="menuSearchInput" placeholder="Buscar platillo o categoría…" autocomplete="off">
+            </div>
+        </div>
+
+        <section class="products-grid" id="products-grid" aria-live="polite"></section>
+
+        <div class="pagination">
+            <button class="btn btn-ghost" id="menu-btn-prev" type="button">Anterior</button>
+            <span class="page-info" id="menu-page-info">Página 1</span>
+            <button class="btn btn-ghost" id="menu-btn-next" type="button">Siguiente</button>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: carrito}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+</body>
+</html>

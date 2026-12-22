@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Contacto')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar('publico')}"></header>
+
+<main>
+    <section class="container section-tight">
+        <div class="hero" style="--hero-image: url('https://images.unsplash.com/photo-1552566626-52f8b828add9?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80');padding:86px 24px;">
+            <h1>Estamos para servirte</h1>
+            <p>Nos encantaría escuchar tus comentarios, sugerencias o ayudarte a organizar tu próximo evento especial.</p>
+        </div>
+    </section>
+
+    <section class="container" style="padding-bottom:20px;">
+        <div class="grid grid-2" style="gap:34px;align-items:start;">
+
+            <!-- Información -->
+            <div class="panel">
+                <h2 class="serif" style="font-size:1.7rem;margin-bottom:22px;">Información de Contacto</h2>
+
+                <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:20px;">
+                    <div style="font-size:1.6rem;">📍</div>
+                    <div>
+                        <h3 style="font-size:1.02rem;margin-bottom:4px;">Visítanos</h3>
+                        <p style="color:var(--muted);">Av. Gastronómica 123, Col. Centro<br>Ciudad de México, CP 01000</p>
+                    </div>
+                </div>
+
+                <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:20px;">
+                    <div style="font-size:1.6rem;">📞</div>
+                    <div>
+                        <h3 style="font-size:1.02rem;margin-bottom:4px;">Llámanos</h3>
+                        <p style="color:var(--muted);">+52 (55) 1234 5678</p>
+                        <p style="color:var(--muted);">+52 (55) 8765 4321</p>
+                    </div>
+                </div>
+
+                <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:26px;">
+                    <div style="font-size:1.6rem;">🕒</div>
+                    <div>
+                        <h3 style="font-size:1.02rem;margin-bottom:4px;">Horario de Atención</h3>
+                        <p style="color:var(--muted);">Lunes a Viernes: 12:00 – 22:00</p>
+                        <p style="color:var(--muted);">Fines de semana: 09:00 – 23:00</p>
+                    </div>
+                </div>
+
+                <div style="width:100%;height:240px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--line);">
+                    <iframe title="Ubicación del restaurante en el mapa"
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d120412.39626359051!2d-99.21415781358995!3d19.431634707160912!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85ce1ba73a9856ad%3A0xc3f6a2a06c556b6b!2sZ%C3%B3calo%20de%20la%20Ciudad%20de%20M%C3%A9xico!5e0!3m2!1ses-419!2smx!4v1700000000000!5m2!1ses-419!2smx"
+                            width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
+
+            <!-- Formulario -->
+            <div class="panel">
+                <h2 class="serif" style="font-size:1.7rem;margin-bottom:22px;">Envíanos un Mensaje</h2>
+
+                <form id="contacto-form" novalidate>
+                    <div class="form-group">
+                        <label for="nombre">Nombre Completo</label>
+                        <input type="text" id="nombre" name="nombre" required placeholder="Ej. Ana García" autocomplete="name">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Correo Electrónico</label>
+                        <input type="email" id="email" name="email" required placeholder="ana@ejemplo.com" autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="asunto">Asunto</label>
+                        <select id="asunto" name="asunto">
+                            <option value="Duda General">Duda General</option>
+                            <option value="Eventos Privados">Cotización para Evento Privado</option>
+                            <option value="Facturacion">Facturación</option>
+                            <option value="Sugerencia">Sugerencia o Queja</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="mensaje">Tu Mensaje</label>
+                        <textarea id="mensaje" name="mensaje" rows="5" required placeholder="Escribe aquí tu mensaje…"></textarea>
+                    </div>
+                    <button type="submit" class="btn-confirm">Enviar Mensaje</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: carrito}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    // Validación en cliente antes del acuse. El formulario es de demostración:
+    // no hay endpoint de correo, así que se confirma sin recargar la página.
+    document.getElementById('contacto-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!this.checkValidity()) {
+            this.reportValidity();
+            return;
+        }
+        toast('¡Gracias por tu mensaje! Nos pondremos en contacto contigo pronto.', 'exito');
+        this.reset();
+    });
+</script>
+
+</body>
+</html>

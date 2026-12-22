@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Registrar Empleado')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar('admin')}"></header>
+
+<main>
+    <section class="container section-tight">
+        <div class="admin-header">
+            <h1>Registrar Nuevo Empleado</h1>
+            <p>Da de alta al personal y asígnale el rol con el que accederá al sistema.</p>
+            <div class="admin-actions">
+                <a th:href="@{/dashboard}" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.35);">← Volver al Panel</a>
+            </div>
+        </div>
+
+        <div style="max-width:560px;margin:0 auto;">
+            <div class="panel">
+                <div th:if="${exito}" class="alert alert-success" role="status">
+                    <span>✅</span><span th:text="${exito}">Empleado registrado.</span>
+                </div>
+                <form th:action="@{/dashboard/empleados/nuevo}" th:object="${empleado}" method="post" novalidate>
+                    <!-- Dentro del <form>: #fields requiere el th:object en contexto. -->
+                    <div th:if="${#fields.hasAnyErrors()}" class="alert alert-error" role="alert">
+                        <span>⚠️</span><span>Revisa los campos marcados en rojo.</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="username">Usuario</label>
+                        <input type="text" id="username" th:field="*{username}"
+                               th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'"
+                               required autofocus autocomplete="off">
+                        <span class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="password">Contraseña</label>
+                            <input type="password" id="password" th:field="*{password}"
+                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                                   required autocomplete="new-password">
+                            <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirmarPassword">Confirmar</label>
+                            <input type="password" id="confirmarPassword" th:field="*{confirmarPassword}"
+                                   th:classappend="${#fields.hasErrors('confirmarPassword')} ? 'is-invalid'"
+                                   required autocomplete="new-password">
+                            <span class="field-error" th:if="${#fields.hasErrors('confirmarPassword')}" th:errors="*{confirmarPassword}"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="role">Rol del Empleado</label>
+                        <!-- Las opciones vienen del catálogo del servidor: el rol ya
+                             no se acepta a ciegas desde el formulario. -->
+                        <select id="role" th:field="*{role}"
+                                th:classappend="${#fields.hasErrors('role')} ? 'is-invalid'" required>
+                            <option th:each="rol : ${rolesDisponibles}"
+                                    th:value="${rol}" th:text="${rol}">MESERO</option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></span>
+                    </div>
+
+                    <button type="submit" class="btn-confirm">Registrar Empleado</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+</body>
+</html>

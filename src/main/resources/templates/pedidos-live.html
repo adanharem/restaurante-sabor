@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/layout :: head('Pedidos en Vivo')}"></head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: navbar('admin')}"></header>
+
+    <main>
+        <section class="container section-tight">
+
+            <div class="admin-header">
+                <h1>Pedidos en Vivo</h1>
+                <p>Tablero de cocina sincronizado por WebSocket. Los cambios se reflejan al instante en todas las
+                    pantallas.</p>
+                <div class="admin-actions">
+                    <a th:href="@{/dashboard}" class="btn btn-outline"
+                        style="color:#fff;border-color:rgba(255,255,255,0.35);">← Volver al Panel</a>
+                    <button class="btn btn-info" type="button" id="btn-demo">+ Crear Pedido de Prueba</button>
+                    <span class="badge" id="ws-estado" style="align-self:center;">Conectando…</span>
+                </div>
+            </div>
+
+            <div class="kanban-board">
+                <div class="kanban-col" id="col-PENDIENTE">
+                    <h3>Pendientes 🕒 <span class="col-count">0</span></h3>
+                    <div class="pedidos-list"></div>
+                </div>
+                <div class="kanban-col" id="col-PREPARANDO">
+                    <h3>Preparando 🍳 <span class="col-count">0</span></h3>
+                    <div class="pedidos-list"></div>
+                </div>
+                <div class="kanban-col" id="col-LISTO">
+                    <h3>Listos 🛎️ <span class="col-count">0</span></h3>
+                    <div class="pedidos-list"></div>
+                </div>
+                <div class="kanban-col" id="col-ENTREGADO">
+                    <h3>Entregados ✅ <span class="col-count">0</span></h3>
+                    <div class="pedidos-list"></div>
+                </div>
+                <div class="kanban-col" id="col-CANCELADO" style="opacity:0.75;">
+                    <h3>Cancelados ❌ <span class="col-count">0</span></h3>
+                    <div class="pedidos-list"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
+
+    <script th:inline="none">
+        const COLUMNAS = ['PENDIENTE', 'PREPARANDO', 'LISTO', 'ENTREGADO', 'CANCELADO'];
+        const badgeEstado = document.getElementById('ws-estado');
+        let stompClient = null;
+
+        function marcarConexion(texto, clase) {
+            badgeEstado.textContent = texto;
+            badgeEstado.className = 'badge ' + clase;
+        }
+
+        function conectarWebSocket() {
+            stompClient = new StompJs.Client({
+                webSocketFactory: () => new SockJS('/ws-pedidos'),
+                reconnectDelay: 5000,
+                onConnect: () => {
+                    marcarConexion('En vivo', 'badge-success');
+                    stompClient.subscribe('/topic/pedidos', (respuesta) => {
+                        actualizarTablero(JSON.parse(respuesta.body));
+                        refrescarContadores();
+                    });
+                },
+                // Reconexión automática: antes, si el socket caía, el tablero se
+                // quedaba mudo sin ninguna señal para el personal.
+                onWebSocketClose: () => marcarConexion('Reconectando…', 'badge-warning'),
+                onStompError: () => marcarConexion('Sin conexión', 'badge-danger')
+            });
+            stompClient.activate();
+        }
+
+        async function cargarPedidos() {
+            try {
+                const res = await apiFetch('/api/pedidos');
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const pedidos = await res.json();
+                pedidos.forEach(actualizarTablero);
+            } catch (e) {
+                console.error(e);
+                toast('No se pudieron cargar los pedidos.', 'error');
+            } finally {
+                refrescarContadores();
+            }
+        }
+
+        function actualizarTablero(pedido) {
+            const existente = document.getElementById('pedido-' + pedido.id);
+            if (existente) existente.remove();
+
+            const columna = document.querySelector('#col-' + pedido.estado + ' .pedidos-list');
+            if (!columna) return;
+
+            const tarjeta = document.createElement('div');
+            tarjeta.className = 'pedido-card';
+            tarjeta.id = 'pedido-' + pedido.id;
+
+            // Nota: se evita la secuencia de dos corchetes seguidos porque Thymeleaf
+            // la interpreta como su marca de expresión en línea y rompe la plantilla.
+            const TRANSICIONES = {
+                PENDIENTE: [
+                    { estado: 'PREPARANDO', clase: 'btn-preparar', etiqueta: 'Preparar' },
+                    { estado: 'CANCELADO', clase: 'btn-cancelar', etiqueta: 'Cancelar' }
+                ],
+                PREPARANDO: [
+                    { estado: 'LISTO', clase: 'btn-listo', etiqueta: 'Listo' },
+                    { estado: 'CANCELADO', clase: 'btn-cancelar', etiqueta: 'Cancelar' }
+                ],
+                LISTO: [
+                    { estado: 'ENTREGADO', clase: 'btn-entregar', etiqueta: 'Entregar' }
+                ]
+            };
+            const acciones = TRANSICIONES[pedido.estado] || [];
+
+            const botones = acciones.map(a =>
+                `<button class="btn-accion ${a.clase}" type="button" data-id="${esc(pedido.id)}" data-estado="${a.estado}">${a.etiqueta}</button>`
+            ).join('');
+
+            // total puede llegar nulo desde datos antiguos: toFixed() sobre null
+            // rompía el render de toda la columna.
+            const total = Number(pedido.total);
+            tarjeta.innerHTML = `
+            <div class="pedido-header">
+                <span class="pedido-id">#${esc(pedido.id)}</span>
+                <span class="pedido-total">$${(Number.isFinite(total) ? total : 0).toFixed(2)}</span>
+            </div>
+            <div class="pedido-detalles">${esc(pedido.detalles || 'Sin detalles')}</div>
+            <div class="pedido-fecha">${esc(pedido.fecha || '')}</div>
+            ${botones ? `<div class="pedido-acciones">${botones}</div>` : ''}
+        `;
+
+            // Sin Number(): el folio tiene 19 cifras y JavaScript lo redondea,
+            // con lo que la petición apuntaba a un pedido inexistente (404).
+            tarjeta.querySelectorAll('[data-estado]').forEach(boton => {
+                boton.addEventListener('click', () => cambiarEstado(boton, boton.dataset.id, boton.dataset.estado));
+            });
+
+            columna.appendChild(tarjeta);
+        }
+
+        function refrescarContadores() {
+            COLUMNAS.forEach(estado => {
+                const col = document.getElementById('col-' + estado);
+                const lista = col.querySelector('.pedidos-list');
+                const n = lista.querySelectorAll('.pedido-card').length;
+                col.querySelector('.col-count').textContent = n;
+
+                const vacia = lista.querySelector('.col-vacia');
+                if (n === 0 && !vacia) {
+                    const aviso = document.createElement('div');
+                    aviso.className = 'col-vacia';
+                    aviso.textContent = 'Sin pedidos';
+                    lista.appendChild(aviso);
+                } else if (n > 0 && vacia) {
+                    vacia.remove();
+                }
+            });
+        }
+
+        async function cambiarEstado(btn, id, nuevoEstado) {
+            if (nuevoEstado === 'CANCELADO' && !confirm('¿Estás seguro de cancelar este pedido?')) return;
+
+            const textoOriginal = btn.textContent;
+            btn.textContent = '…';
+            btn.disabled = true;
+
+            try {
+                const res = await apiFetch(`/api/pedidos/${encodeURIComponent(id)}/estado`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ estado: nuevoEstado })
+                });
+                if (!res.ok) {
+                    const motivo = res.status === 404
+                        ? 'Ese pedido ya no existe.'
+                        : (res.status === 401 || res.status === 403)
+                            ? 'Tu sesión expiró. Vuelve a iniciar sesión.'
+                            : 'No se pudo cambiar el estado. Inténtalo de nuevo.';
+                    throw new Error(motivo);
+                }
+
+                toast(`Pedido #${id} → ${nuevoEstado.toLowerCase()}`, 'exito');
+                // El propio WebSocket devuelve la tarjeta actualizada; si el socket
+                // estuviera caído, se repinta con la respuesta directa.
+                actualizarTablero(await res.json());
+                refrescarContadores();
+            } catch (error) {
+                console.error(error);
+                toast(error.message || 'No se pudo cambiar el estado. Inténtalo de nuevo.', 'error');
+                btn.textContent = textoOriginal;
+                btn.disabled = false;
+            }
+        }
+
+        document.getElementById('btn-demo').addEventListener('click', async (e) => {
+            const boton = e.currentTarget;
+            boton.disabled = true;
+            try {
+                // El pedido de prueba se arma en el servidor con productos reales:
+                // no existe un endpoint que acepte importes arbitrarios.
+                const res = await apiFetch('/api/pedidos/demo', { method: 'POST' });
+                if (!res.ok) {
+                    const cuerpo = await res.json().catch(() => ({}));
+                    toast(cuerpo.error || 'No se pudo crear el pedido de prueba.', 'error');
+                    return;
+                }
+                actualizarTablero(await res.json());
+                refrescarContadores();
+            } catch (error) {
+                console.error(error);
+                toast('Sin conexión con el servidor.', 'error');
+            } finally {
+                boton.disabled = false;
+            }
+        });
+
+        cargarPedidos();
+        conectarWebSocket();
+    </script>
+
+</body>
+
+</html>
