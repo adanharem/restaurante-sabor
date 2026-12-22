@@ -14,8 +14,8 @@ import java.util.Optional;
 public interface ClienteRepository extends JpaRepository<Cliente, Long> {
 
     /**
-     * Búsqueda por nombre, apellido o correo (Paso 19 y "Proyecto sugerido"
-     * de la actividad). Insensible a mayúsculas y a acentos no normalizados.
+     * Búsqueda por nombre, apellido o correo, sin distinguir mayúsculas de
+     * minúsculas.
      */
     @Query("""
         SELECT c FROM Cliente c

@@ -17,14 +17,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 /**
  * CRUD de clientes.
  *
- * <p>Implementa los Pasos 8 y 9 de la actividad (controlador + vista con
- * formulario y tabla) y las funciones del apartado "Proyecto sugerido":
- * alta, edición, borrado, búsqueda por nombre y correo, paginación,
+ * <p>Alta, edición, borrado, búsqueda por nombre y correo, paginación,
  * validación con Bean Validation y mensajes de éxito y error.
  *
- * <p>Los campos del formulario conservan los nombres exactos del PDF
- * (nombre, apellido, telefono, correo) para que los localizadores
- * {@code By.name(...)} de las pruebas Selenium funcionen sin adaptaciones.
+ * <p>Las pruebas Selenium localizan los campos del formulario por su nombre
+ * (nombre, apellido, telefono, correo): si cambian, hay que actualizarlas.
  */
 @Controller
 @RequestMapping("/dashboard/clientes")
@@ -62,7 +59,7 @@ public class ClienteController {
         return "dashboard-clientes";
     }
 
-    /** Carga un cliente existente en el formulario (Paso 19: "Editar un cliente"). */
+    /** Carga un cliente existente en el formulario para editarlo. */
     @GetMapping("/editar/{id}")
     public String editar(@PathVariable Long id,
                          @RequestParam(defaultValue = "") String buscar,
@@ -82,7 +79,7 @@ public class ClienteController {
             });
     }
 
-    /** Alta y actualización (Paso 8: {@code POST /guardar}). */
+    /** Alta y actualización. */
     @PostMapping("/guardar")
     public String guardar(@Valid @ModelAttribute("cliente") Cliente cliente,
                           BindingResult resultado,
@@ -111,7 +108,7 @@ public class ClienteController {
         return redirigirAlListado(buscar, page);
     }
 
-    /** Baja (Paso 19: "Eliminar un cliente"). */
+    /** Baja de un cliente. */
     @PostMapping("/eliminar/{id}")
     public String eliminar(@PathVariable Long id,
                            @RequestParam(defaultValue = "") String buscar,

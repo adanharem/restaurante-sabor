@@ -10,20 +10,20 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Pasos 13 a 18 de la actividad, reproducidos uno a uno.
+ * Recorrido básico de la aplicación en un navegador real.
  *
- * <p>Es la traducción literal del guion del PDF al proyecto real: abrir la
- * aplicación, llenar el formulario, pulsar Guardar, verificar el resultado y
- * demostrar las distintas formas de localizar elementos.
+ * <p>Abre la portada, registra un cliente, comprueba el contenido que carga
+ * JavaScript y verifica que los distintos localizadores resuelven al mismo
+ * elemento.
  */
-@DisplayName("Actividad Selenium · Pasos 13-18")
+@DisplayName("Recorrido básico en el navegador")
 class SeleniumTest extends BaseSeleniumTest {
 
     // -----------------------------------------------------------------
-    // Paso 13. Abrir la aplicación
+    // Abrir la aplicación
     // -----------------------------------------------------------------
     @Test
-    @DisplayName("Paso 13 · Abrir la aplicación")
+    @DisplayName("La portada abre y muestra el mensaje principal")
     void abrirPagina() {
         driver.get(BASE_URL);
 
@@ -34,26 +34,23 @@ class SeleniumTest extends BaseSeleniumTest {
     }
 
     // -----------------------------------------------------------------
-    // Pasos 14, 15 y 16. Llenar, guardar y verificar
+    // Llenar, guardar y verificar
     // -----------------------------------------------------------------
     @Test
-    @DisplayName("Pasos 14-16 · Registrar a Juan Pérez y verificar que aparece")
+    @DisplayName("Un cliente registrado aparece en el listado")
     void registrarCliente() {
         iniciarSesionComoAdmin();
         abrirGestionDeClientes();
 
         String correo = correoUnico("juan");
 
-        // Paso 14. Llenar el formulario.
         driver.findElement(By.name("nombre")).sendKeys("Juan");
         driver.findElement(By.name("apellido")).sendKeys("Pérez");
         driver.findElement(By.name("telefono")).sendKeys("5512345678");
         driver.findElement(By.name("correo")).sendKeys(correo);
 
-        // Paso 15. Dar clic en Guardar.
         clicEnGuardar();
 
-        // Paso 16. Verificar el resultado.
         String pagina = driver.getPageSource();
         assertTrue(pagina.contains("Juan"), "La página debería contener el nombre registrado.");
         assertTrue(pagina.contains("Pérez"), "La página debería contener el apellido registrado.");
@@ -61,10 +58,10 @@ class SeleniumTest extends BaseSeleniumTest {
     }
 
     // -----------------------------------------------------------------
-    // Paso 17. Esperas implícitas
+    // Esperas implícitas
     // -----------------------------------------------------------------
     @Test
-    @DisplayName("Paso 17 · La espera implícita permite operar sobre contenido cargado por JavaScript")
+    @DisplayName("La espera implícita permite operar sobre contenido cargado por JavaScript")
     void esperasImplicitas() {
         // El menú se rellena por fetch después de pintar el HTML. Sin la espera
         // configurada en @BeforeEach, este findElement fallaría por carrera.
@@ -77,10 +74,10 @@ class SeleniumTest extends BaseSeleniumTest {
     }
 
     // -----------------------------------------------------------------
-    // Paso 18. Localizar elementos
+    // Localizar elementos
     // -----------------------------------------------------------------
     @Test
-    @DisplayName("Paso 18 · Las seis estrategias de localización")
+    @DisplayName("Los distintos localizadores encuentran el mismo campo")
     void localizarElementos() {
         iniciarSesionComoAdmin();
         abrirGestionDeClientes();
@@ -103,7 +100,7 @@ class SeleniumTest extends BaseSeleniumTest {
         // By.xpath
         assertNotNull(driver.findElement(By.xpath("//input[@name='correo']")));
 
-        // Los seis localizadores deben resolver al mismo campo de correo.
+        // Estos localizadores deben resolver al mismo campo de correo.
         List<By> localizadores = List.of(
             By.id("correo"),
             By.name("correo"),

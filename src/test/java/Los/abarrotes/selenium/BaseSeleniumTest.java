@@ -18,13 +18,12 @@ import java.time.Duration;
 /**
  * Infraestructura común de las pruebas Selenium.
  *
- * <p>Implementa los Pasos 11, 12 y 17 de la actividad: carpeta de pruebas,
- * ciclo de vida del WebDriver con {@code @BeforeEach} / {@code @AfterEach} y
- * espera implícita.
+ * <p>Gestiona el ciclo de vida del WebDriver con {@code @BeforeEach} /
+ * {@code @AfterEach}, la espera implícita y las acciones compartidas.
  *
- * <p>Se arranca con {@code DEFINED_PORT} tal como indica el Paso 12, pero en el
- * puerto 8091 en lugar del 8090 de la aplicación: así las pruebas pueden
- * ejecutarse aunque el servidor de desarrollo esté levantado.
+ * <p>La aplicación se arranca con {@code DEFINED_PORT} en el puerto 8091, no en
+ * el 8090 habitual: así las pruebas pueden ejecutarse aunque el servidor de
+ * desarrollo esté levantado.
  *
  * <p>Chrome corre en modo headless por defecto. Para ver el navegador en
  * acción: {@code mvnw test -Dselenium.headless=false}
@@ -46,7 +45,7 @@ public abstract class BaseSeleniumTest {
 
     @BeforeEach
     void iniciar() {
-        // Paso 10: WebDriverManager descarga la versión correcta de ChromeDriver.
+        // WebDriverManager descarga la versión correcta de ChromeDriver.
         WebDriverManager.chromedriver().setup();
 
         ChromeOptions opciones = new ChromeOptions();
@@ -65,7 +64,7 @@ public abstract class BaseSeleniumTest {
 
         driver = new ChromeDriver(opciones);
 
-        // Paso 17: espera implícita para no interactuar con elementos aún no cargados.
+        // Espera implícita para no interactuar con elementos aún no cargados.
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
         espera = new WebDriverWait(driver, Duration.ofSeconds(15));
     }
@@ -85,8 +84,7 @@ public abstract class BaseSeleniumTest {
      * Inicia sesión como administrador.
      *
      * <p>El panel de clientes está protegido por rol, de modo que toda prueba
-     * del CRUD necesita autenticarse primero ("Inicio de sesión con
-     * autenticación" del apartado "Proyecto sugerido").
+     * del CRUD necesita autenticarse primero.
      */
     protected void iniciarSesionComoAdmin() {
         driver.get(BASE_URL + "/login");
@@ -103,7 +101,7 @@ public abstract class BaseSeleniumTest {
         espera.until(ExpectedConditions.urlContains("/dashboard/clientes"));
     }
 
-    /** Rellena el formulario con los nombres de campo del Paso 9. */
+    /** Rellena el formulario de alta y edición de clientes. */
     protected void llenarFormularioCliente(String nombre, String apellido, String telefono, String correo) {
         limpiarYEscribir(By.name("nombre"), nombre);
         limpiarYEscribir(By.name("apellido"), apellido);
@@ -122,10 +120,9 @@ public abstract class BaseSeleniumTest {
     /**
      * Pulsa Guardar.
      *
-     * <p>El Paso 15 usa {@code By.tagName("button")} sobre la página completa.
-     * Aquí se acota al formulario, que contiene un único botón: en una página
-     * real con menú de navegación, el primer {@code <button>} del documento no
-     * es el del formulario.
+     * <p>La búsqueda se acota al formulario, que contiene un único botón: con
+     * menú de navegación, el primer {@code <button>} del documento no es el del
+     * formulario.
      */
     protected void clicEnGuardar() {
         clicYNavegar(driver.findElement(By.id("cliente-form")).findElement(By.tagName("button")));

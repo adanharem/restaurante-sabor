@@ -1,11 +1,10 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <!--
-  Gestión de Clientes — Pasos 8 y 9 de la actividad.
+  Gestión de Clientes.
 
-  El formulario conserva los nombres de campo del PDF (nombre, apellido,
-  telefono, correo) para que los localizadores By.name(...) de las pruebas
-  Selenium funcionen tal cual. El formulario contiene un único <button>, de
+  Las pruebas Selenium localizan los campos por su nombre (nombre, apellido,
+  telefono, correo). El formulario contiene un único <button>, de
   modo que By.tagName("button") acotado al formulario resuelve sin ambigüedad.
 -->
 <head th:replace="~{fragments/layout :: head('Gestión de Clientes')}"></head>
@@ -96,7 +95,7 @@
                     </div>
 
                     <!-- Único botón del formulario, para que By.tagName acotado
-                         a #cliente-form resuelva sin ambigüedad (Paso 15). -->
+                         a #cliente-form resuelva sin ambigüedad. -->
                     <button type="submit" id="btn-guardar" class="btn-confirm">Guardar</button>
                 </form>
 
@@ -153,7 +152,6 @@
                                            th:id="'editar-' + ${c.id}" class="btn btn-xs btn-info">Editar</a>
 
                                         <form th:action="@{/dashboard/clientes/eliminar/{id}(id=${c.id})}" method="post"
-                                              style="display:inline;"
                                               onsubmit="return confirm('¿Seguro que deseas eliminar este cliente?');">
                                             <input type="hidden" name="buscar" th:value="${buscar}">
                                             <input type="hidden" name="page" th:value="${paginaActual}">

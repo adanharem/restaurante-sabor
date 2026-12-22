@@ -35,13 +35,13 @@ class LocalizadoresSeleniumTest extends BaseWebTest {
 
     @Test
     @WithMockUser(username = "admin", roles = "ADMIN")
-    @DisplayName("Gestión de clientes: campos del Paso 9 y controles del listado")
+    @DisplayName("Gestión de clientes: campos del formulario y controles del listado")
     void localizadoresDelCrud() throws Exception {
         var html = mockMvc.perform(get("/dashboard/clientes"))
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString();
 
-        // Paso 9 / Paso 14: nombres de campo exactos del PDF.
+        // Nombres de campo que usan los localizadores By.name.
         for (String campo : new String[]{ "nombre", "apellido", "telefono", "correo" }) {
             org.junit.jupiter.api.Assertions.assertTrue(
                 html.contains("name=\"" + campo + "\""),
@@ -51,7 +51,7 @@ class LocalizadoresSeleniumTest extends BaseWebTest {
                 "Falta el id=\"" + campo + "\" que localiza By.id(\"" + campo + "\").");
         }
 
-        // Paso 15: el formulario y su único botón Guardar.
+        // El formulario y su único botón Guardar.
         org.junit.jupiter.api.Assertions.assertTrue(html.contains("id=\"cliente-form\""),
             "Falta el formulario #cliente-form.");
         org.junit.jupiter.api.Assertions.assertTrue(html.contains("id=\"btn-guardar\""),
@@ -65,7 +65,7 @@ class LocalizadoresSeleniumTest extends BaseWebTest {
         org.junit.jupiter.api.Assertions.assertEquals(1, botones,
             "El formulario debe tener un único <button>; encontrados: " + botones);
 
-        // Paso 19: búsqueda, tabla y paginación.
+        // Búsqueda, tabla y paginación.
         for (String id : new String[]{ "buscar", "btn-buscar", "tabla-clientes", "form-busqueda" }) {
             org.junit.jupiter.api.Assertions.assertTrue(html.contains("id=\"" + id + "\""),
                 "Falta el elemento #" + id + ".");
@@ -93,7 +93,7 @@ class LocalizadoresSeleniumTest extends BaseWebTest {
 
     @Test
     @WithAnonymousUser
-    @DisplayName("Portada: título y titular que verifica el Paso 13")
+    @DisplayName("Portada: título y titular principal")
     void localizadoresDeLaPortada() throws Exception {
         mockMvc.perform(get("/"))
             .andExpect(status().isOk())

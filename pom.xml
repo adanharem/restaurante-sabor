@@ -11,20 +11,17 @@
 	<groupId>Los</groupId>
 	<artifactId>abarrotes</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
-	<url/>
-	<licenses>
-		<license/>
-	</licenses>
+	<name>Restaurante Sabor</name>
+	<description>Plataforma de gestión y punto de venta para restaurante</description>
+	<url>https://github.com/adanharem/restaurante-sabor</url>
 	<developers>
-		<developer/>
+		<developer>
+			<name>Adán Harem Zenea Olguín</name>
+			<url>https://adanharem.github.io</url>
+		</developer>
 	</developers>
 	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
+		<url>https://github.com/adanharem/restaurante-sabor</url>
 	</scm>
 	<properties>
 		<java.version>25</java.version>
@@ -90,7 +87,7 @@
 		</dependency>
 
 		<!-- ============================================================
-		     Selenium (Paso 10 de la actividad)
+		     Selenium
 		     Automatización de pruebas funcionales de extremo a extremo.
 		     ============================================================ -->
 		<dependency>

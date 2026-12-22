@@ -14,8 +14,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Lógica de negocio del directorio de clientes (Paso 7 de la actividad,
- * ampliado con búsqueda, paginación y las reglas del "Proyecto sugerido").
+ * Lógica de negocio del directorio de clientes: búsqueda, paginación,
+ * normalización de datos y control de correos duplicados.
  */
 @Service
 public class ClienteService {
@@ -28,7 +28,7 @@ public class ClienteService {
         this.pedidoRepository = pedidoRepository;
     }
 
-    /** Listado completo, tal como lo pide el Paso 7. */
+    /** Listado completo, del más reciente al más antiguo. */
     @Transactional(readOnly = true)
     public List<Cliente> listar() {
         return repository.findAll(Sort.by(Sort.Direction.DESC, "id"));
@@ -59,7 +59,7 @@ public class ClienteService {
         return correo == null ? Optional.empty() : repository.findByCorreoIgnoreCase(correo.trim());
     }
 
-    /** Guardado del Paso 7. */
+    /** Normaliza los datos del cliente y lo guarda. */
     @Transactional
     public Cliente guardar(Cliente cliente) {
         normalizar(cliente);

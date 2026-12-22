@@ -17,7 +17,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
- * Ejercita el CRUD de clientes de la actividad a través de la pila web real.
+ * Ejercita el CRUD de clientes a través de la pila web real.
  *
  * <p>Complementa a las pruebas Selenium: éstas comprueban la lógica de servidor
  * (validación, mensajes, paginación, redirecciones) sin necesitar un navegador,
@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @Transactional
 @WithMockUser(username = "admin", roles = "ADMIN")
-@DisplayName("CRUD de clientes (Pasos 8, 9 y 19)")
+@DisplayName("CRUD de clientes")
 class ClienteCrudTest extends BaseWebTest {
 
     @Autowired private ClienteRepository clienteRepository;

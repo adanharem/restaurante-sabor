@@ -13,13 +13,13 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Paso 19 de la actividad: una prueba independiente por escenario.
+ * Casos de uso del CRUD de clientes en un navegador real, con una prueba
+ * independiente por escenario.
  *
- * <p>Cubre los diez casos enumerados en el PDF sobre el CRUD real del proyecto.
- * Cada prueba genera su propio correo único, de modo que puede ejecutarse
+ * <p>Cada prueba genera su propio correo único, de modo que puede ejecutarse
  * repetidamente sin depender del estado que dejaron las anteriores.
  */
-@DisplayName("Actividad Selenium · Paso 19: casos de uso del CRUD")
+@DisplayName("CRUD de clientes en el navegador")
 class ClienteCrudSeleniumTest extends BaseSeleniumTest {
 
     // 1 ---------------------------------------------------------------

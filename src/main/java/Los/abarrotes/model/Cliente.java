@@ -10,8 +10,8 @@ import lombok.Data;
 /**
  * Cliente del restaurante.
  *
- * <p>Estructura alineada con el Paso 5 de la actividad (nombre, apellido,
- * teléfono y correo) más la dirección que ya usaba el ticket de compra.
+ * <p>Guarda los datos de contacto (nombre, apellido, teléfono y correo) y la
+ * dirección que aparece en el ticket de compra.
  */
 @Data
 @Entity
